@@ -1,0 +1,4120 @@
+<!DOCTYPE html>
+<!--
+  ╔══════════════════════════════════════════════════════════╗
+  ║                                                          ║
+  ║   You're reading the source. We respect that.            ║
+  ║                                                          ║
+  ║   This entire site is one HTML file.                     ║
+  ║   No frameworks. No build tools. No regrets.             ║
+  ║                                                          ║
+  ║   If you're the kind of person who views source,         ║
+  ║   you're the kind of person we want to talk to.          ║
+  ║                                                          ║
+  ║   visprasadh.k@gmail.com                                 ║
+  ║                                                          ║
+  ║   P.S. There are 7 easter eggs hidden in this site.      ║
+  ║   How many can you find?                                 ║
+  ║                                                          ║
+  ╚══════════════════════════════════════════════════════════╝
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Vishnuprasadh Kumaravelu</title>
+<meta name="description" content="Joint PhD student in AI — continual learning, machine unlearning, and parameter efficiency.">
+<meta name="theme-color" content="#080c0a">
+<link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vishnuprasadh Kumaravelu">
+<meta property="og:description" content="Joint PhD student in AI — continual learning, machine unlearning, and parameter efficiency.">
+<meta property="og:url" content="https://visprasadh.site">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Vishnuprasadh Kumaravelu">
+<meta name="twitter:description" content="Joint PhD student in AI — continual learning, machine unlearning, and parameter efficiency.">
+<style>
+@font-face {
+  font-family: 'Berkeley Mono';
+  src: url('./fonts/BerkeleyMono-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Berkeley Mono';
+  src: url('./fonts/BerkeleyMono-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0a0806;
+  --surface: #141210;
+  --fg: #a8b2ac;
+  --dim: #86928c;
+  --accent: #e8854a;
+  --accent-dim: #1e1008;
+  --accent-border: #e8854a30;
+  --orange: #e8854a;
+  --orange-dim: #1e1008;
+  --orange-border: #5c3018;
+  --err: #d16060;
+  --border: #1c2320;
+  --font: 'Berkeley Mono', 'SF Mono', 'Fira Code', monospace;
+}
+
+html {
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  line-height: 1.6;
+  height: 100dvh;
+  height: 100vh; /* fallback */
+  overflow: hidden;
+  cursor: default;
+  text-rendering: optimizeLegibility;
+}
+
+@supports (height: 100dvh) {
+  body { height: 100dvh; }
+}
+
+/* Scanline overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 1px,
+      rgba(0, 0, 0, 0.12) 1px,
+      rgba(0, 0, 0, 0.12) 2px
+    );
+  animation: scanflicker 8s ease-in-out infinite;
+}
+
+@keyframes scanflicker {
+  0%, 100% { opacity: 0.5; }
+  30% { opacity: 0.55; }
+  50% { opacity: 0.45; }
+  70% { opacity: 0.52; }
+}
+
+/* Vignette + phosphor glow -disabled for matte look */
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--dim); }
+
+/* egg 2/7: you're reading the CSS. impressive dedication. try the konami code. */
+
+/* ═══════════════ APP LAYOUT ═══════════════ */
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  height: 100vh;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px;
+  position: relative;
+}
+
+#app.blog-mode {
+  max-width: none;
+  width: 100%;
+  padding-left: clamp(16px, 3vw, 40px);
+  padding-right: clamp(16px, 3vw, 40px);
+}
+
+#app.blog-mode #nav-bar {
+  max-width: 1100px;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#app.blog-mode #cmd-bar {
+  max-width: 1100px;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#app.gallery-mode #main-output {
+  overflow: hidden;
+}
+
+@supports (height: 100dvh) {
+  #app { height: 100dvh; }
+}
+
+/* ═══════════════ MAIN OUTPUT ═══════════════ */
+
+#main-output {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) var(--bg);
+  scroll-behavior: smooth;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 2%, black 96%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 2%, black 96%, transparent 100%);
+}
+
+/* ═══════════════ PAGES ═══════════════ */
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+/* Terminal print-in: lines appear top-down like terminal output */
+.page.page-enter > * {
+  opacity: 0;
+  transform: translateX(-3px);
+  animation: termPrint 0.25s ease forwards;
+}
+
+@keyframes termPrint {
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes fi {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ═══════════════ HOME PAGE ═══════════════ */
+
+.hero-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.hero-row .ascii-art {
+  margin-bottom: 0;
+}
+
+.ascii-logo {
+  color: var(--accent);
+  font-size: 4px;
+  line-height: 1.15;
+  white-space: pre;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.logo-char {
+  opacity: 0.8;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.logo-char.logo-trail {
+  opacity: 1;
+  color: #ffc080;
+}
+
+.ascii-art {
+  color: var(--accent);
+  font-size: 10px;
+  line-height: 1.2;
+  white-space: pre;
+  margin-bottom: 24px;
+  overflow-x: auto;
+  opacity: 0.85;
+}
+
+.prompt-line {
+  color: var(--dim);
+  margin-top: 20px;
+  margin-bottom: 8px;
+}
+
+.prompt-line span {
+  color: var(--fg);
+}
+
+
+.bio-text {
+  color: var(--fg);
+  margin-bottom: 4px;
+  max-width: 680px;
+}
+
+.status-block {
+  margin-top: 8px;
+}
+
+.status-row {
+  display: flex;
+  gap: 8px;
+}
+
+.status-label {
+  color: var(--dim);
+  min-width: 120px;
+  text-transform: uppercase;
+  font-size: 13px;
+}
+
+.status-value {
+  color: var(--fg);
+  font-size: 13px;
+}
+
+.status-badge {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 4px 12px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  border-radius: 2px;
+}
+
+a.status-badge {
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+a.status-badge:hover {
+  background: #3d2210;
+  border-color: var(--accent);
+}
+
+/* --- Beta signup form --- */
+.beta-form {
+  margin-top: 16px;
+  padding: 16px 0;
+  max-width: 420px;
+}
+
+.beta-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.beta-label {
+  color: var(--dim);
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  min-width: 50px;
+  flex-shrink: 0;
+}
+
+.beta-input {
+  flex: 1;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 13px;
+  padding: 6px 0;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.beta-input:focus {
+  border-color: var(--dim);
+}
+
+.beta-input::placeholder {
+  color: var(--dim);
+}
+
+.beta-submit {
+  margin-top: 16px;
+  cursor: pointer;
+  font-family: var(--font);
+}
+
+.email-link {
+  color: var(--dim);
+  text-decoration: none;
+  transition: color 0.15s, text-decoration 0.15s;
+}
+
+.email-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.status-badge.orange {
+  border-color: var(--orange-border);
+  background: var(--orange-dim);
+  color: var(--orange);
+}
+
+
+.tip-text {
+  color: var(--dim);
+  font-size: 12px;
+  margin-top: 24px;
+}
+
+/* ═══════════════ WORK PAGE ═══════════════ */
+
+.section-header {
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 16px;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.project-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.project-row {
+  display: grid;
+  grid-template-columns: 200px 80px 1fr;
+  gap: 0 12px;
+  padding: 6px 8px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background 0.3s ease, border-color 0.3s ease;
+  font-size: 13px;
+  border-left: 2px solid transparent;
+}
+
+.project-row:hover {
+  background: var(--surface);
+  border-left-color: var(--dim);
+}
+
+.project-name {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.project-size {
+  color: var(--dim);
+  text-align: right;
+}
+
+.project-date {
+  color: var(--dim);
+}
+
+.project-desc {
+  color: var(--fg);
+}
+
+.project-detail {
+  display: none;
+  padding: 16px 8px 16px 24px;
+  border-left: 2px solid var(--accent);
+  margin: 4px 0 12px;
+  font-size: 13px;
+  color: var(--fg);
+  line-height: 1.7;
+}
+
+.project-detail.open {
+  display: block;
+  animation: detailin 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#page-work .project-detail .pub-authors {
+  margin-bottom: 12px;
+}
+
+@keyframes detailin {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.project-detail .tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  color: var(--dim);
+  font-size: 11px;
+  margin: 8px 4px 0 0;
+  border-radius: 2px;
+  transition: all 0.15s;
+}
+
+.project-detail .tag:hover {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-dim);
+}
+
+/* ═══════════════ ABOUT PAGE ═══════════════ */
+
+.about-text {
+  color: var(--fg);
+  max-width: 680px;
+  margin-bottom: 12px;
+  line-height: 1.7;
+}
+
+.about-text em {
+  color: var(--accent);
+  font-style: normal;
+}
+
+/* ═══════════════ GALLERY — PENROSE TRIBAR ═══════════════ */
+
+#page-matilda .penrose-stage {
+  position: relative;
+  margin: 20px 0 28px;
+  padding: 48px 24px 32px;
+  min-height: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(0, 229, 255, 0.18);
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(232, 133, 74, 0.07) 0%, transparent 55%),
+    radial-gradient(ellipse at 20% 80%, rgba(0, 229, 255, 0.1) 0%, transparent 45%),
+    rgba(4, 2, 8, 0.65);
+  box-shadow:
+    inset 0 0 60px rgba(0, 229, 255, 0.04),
+    0 0 40px rgba(232, 133, 74, 0.06);
+}
+
+#page-matilda .penrose-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 229, 255, 0.025) 2px,
+    rgba(0, 229, 255, 0.025) 4px
+  );
+  pointer-events: none;
+  animation: penrose-scan 6s linear infinite;
+}
+
+#page-matilda .penrose-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(0, 229, 255, 0.06) 50%,
+    transparent 60%
+  );
+  pointer-events: none;
+  animation: penrose-sweep 4s ease-in-out infinite;
+}
+
+@keyframes penrose-scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+
+@keyframes penrose-sweep {
+  0%, 100% { opacity: 0; transform: translateX(-30%); }
+  50% { opacity: 1; transform: translateX(30%); }
+}
+
+#page-matilda .penrose-viewport {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 560px;
+  overflow: hidden;
+}
+
+#page-matilda .penrose-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 560px;
+}
+
+#page-matilda .penrose-shape {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+
+#page-matilda .penrose-beam {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+#page-matilda .penrose-caption {
+  margin-top: 20px;
+  color: var(--fg);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+
+#page-matilda .penrose-hud {
+  position: relative;
+  z-index: 1;
+  margin-top: 28px;
+  width: 100%;
+  max-width: 340px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: rgba(0, 229, 255, 0.45);
+  text-transform: uppercase;
+  line-height: 1.9;
+}
+
+#page-matilda .penrose-hud span {
+  color: var(--accent);
+  text-shadow: 0 0 8px rgba(232, 133, 74, 0.5);
+}
+
+#page-matilda .penrose-bar {
+  display: inline-block;
+  width: 80px;
+  height: 3px;
+  margin-left: 8px;
+  vertical-align: middle;
+  background: rgba(0, 229, 255, 0.12);
+  position: relative;
+  overflow: hidden;
+}
+
+#page-matilda .penrose-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, #00e5ff, var(--accent));
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.6);
+  animation: penrose-bar-slide 2s ease-in-out infinite;
+}
+
+@keyframes penrose-bar-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+
+/* ═══════════════ BLOG PAGE (Verge-style feed) ═══════════════ */
+
+#page-about {
+  --blog-rule: var(--border);
+}
+
+.blog-masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+  margin-bottom: 24px;
+  border-bottom: 3px solid var(--accent);
+}
+
+.blog-masthead-title {
+  color: var(--accent);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.blog-filters {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border);
+}
+
+.blog-filter {
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--dim);
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--border);
+  cursor: pointer;
+  font-family: var(--font);
+  transition: color 0.15s, background 0.15s;
+}
+
+.blog-filter:last-child {
+  border-right: none;
+}
+
+.blog-filter:hover {
+  color: var(--fg);
+  background: var(--surface);
+}
+
+.blog-filter.active {
+  color: var(--bg);
+  background: var(--accent);
+}
+
+.blog-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.blog-card:hover .blog-card-headline,
+.blog-hero:hover .blog-hero-headline {
+  color: var(--accent);
+}
+
+.blog-card.is-hidden {
+  display: none !important;
+}
+
+.blog-top-strip.is-hidden {
+  display: none;
+}
+
+.blog-cat {
+  display: inline-block;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  margin-bottom: 8px;
+}
+
+.blog-media {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--blog-rule);
+}
+
+.blog-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.blog-media-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    linear-gradient(135deg, var(--surface) 0%, var(--accent-dim) 100%),
+    repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 8px,
+      rgba(232, 133, 74, 0.04) 8px,
+      rgba(232, 133, 74, 0.04) 16px
+    );
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  opacity: 0.55;
+}
+
+.blog-hero {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 0;
+  margin-bottom: 2px;
+  border: 1px solid var(--blog-rule);
+  background: var(--surface);
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.blog-hero-media {
+  aspect-ratio: 16 / 10;
+  min-height: 220px;
+}
+
+.blog-hero-content {
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-left: 1px solid var(--blog-rule);
+}
+
+.blog-hero-headline {
+  color: var(--fg);
+  font-size: clamp(20px, 2.4vw, 28px);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 12px;
+  transition: color 0.15s;
+}
+
+.blog-dek {
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+
+.blog-byline {
+  color: var(--dim);
+  font-size: 11px;
+  margin-top: auto;
+}
+
+.blog-top-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin-bottom: 2px;
+  background: var(--blog-rule);
+  border: 1px solid var(--blog-rule);
+  border-top: none;
+}
+
+.blog-top-card {
+  background: var(--bg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.blog-top-card .blog-media {
+  aspect-ratio: 16 / 9;
+}
+
+.blog-top-card .blog-card-headline {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--fg);
+  transition: color 0.15s;
+}
+
+.blog-page-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(320px, 24vw);
+  gap: 24px;
+  align-items: start;
+}
+
+.blog-page-layout.is-reading {
+  grid-template-columns: 1fr;
+}
+
+.blog-page-layout.is-reading .blog-sidebar {
+  display: none;
+}
+
+#page-about:has(.blog-page-layout.is-reading) .blog-masthead {
+  display: none;
+}
+
+.blog-main {
+  min-width: 0;
+}
+
+.blog-feed {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+  background: var(--blog-rule);
+  border: 1px solid var(--blog-rule);
+  border-top: none;
+}
+
+.blog-feed-card {
+  background: var(--bg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: background 0.15s;
+}
+
+.blog-feed-card:hover,
+.blog-top-card:hover {
+  background: var(--surface);
+}
+
+.blog-feed-card .blog-media {
+  aspect-ratio: 16 / 9;
+}
+
+.blog-card-headline {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--fg);
+  transition: color 0.15s;
+}
+
+.blog-card-excerpt {
+  color: var(--dim);
+  font-size: 12px;
+  line-height: 1.6;
+  flex: 1;
+}
+
+.blog-sidebar {
+  background: var(--bg);
+  padding: 20px 18px;
+  border: 1px solid var(--blog-rule);
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+
+.blog-sidebar-title {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--blog-rule);
+}
+
+.blog-ranked {
+  list-style: none;
+  counter-reset: blog-rank;
+}
+
+.blog-ranked li {
+  counter-increment: blog-rank;
+  margin-bottom: 16px;
+  padding-left: 36px;
+  position: relative;
+}
+
+.blog-ranked li::before {
+  content: counter(blog-rank);
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--accent);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+.blog-ranked a {
+  color: var(--fg);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  display: block;
+  transition: color 0.15s;
+}
+
+.blog-ranked a:hover,
+.blog-ranked a.is-active {
+  color: var(--accent);
+}
+
+.blog-ranked-meta {
+  display: block;
+  color: var(--dim);
+  font-size: 10px;
+  font-weight: 400;
+  margin-top: 4px;
+}
+
+/* Article reader */
+.blog-article-view {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 8px;
+}
+
+.blog-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 24px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.blog-back-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+.blog-article-full .blog-meta {
+  color: var(--dim);
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.blog-article-full .blog-title {
+  color: var(--fg);
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 700;
+  margin-bottom: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.blog-body {
+  color: var(--fg);
+  font-size: 14px;
+  line-height: 1.75;
+  margin-bottom: 20px;
+}
+
+.blog-body p {
+  margin-bottom: 14px;
+}
+
+.blog-body p:last-child {
+  margin-bottom: 0;
+}
+
+.blog-body h3 {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin: 24px 0 10px;
+}
+
+.blog-body ul,
+.blog-body ol {
+  margin: 0 0 14px 18px;
+  color: var(--fg);
+}
+
+.blog-body li {
+  margin-bottom: 6px;
+}
+
+.blog-body figure {
+  margin: 0 0 20px;
+}
+
+.blog-body img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid var(--border);
+}
+
+.blog-body figcaption {
+  color: var(--dim);
+  font-size: 12px;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+.blog-body figcaption a {
+  color: var(--fg);
+  text-decoration: underline;
+}
+
+.blog-body blockquote {
+  border-left: 3px solid var(--accent);
+  padding: 8px 0 8px 16px;
+  margin: 16px 0;
+  color: var(--fg);
+  font-size: 13px;
+}
+
+.blog-body a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+a.blog-medium-link,
+a.blog-paper-link {
+  text-decoration: none;
+  display: inline-block;
+  margin-top: 4px;
+}
+
+@media (min-width: 1100px) {
+  #page-about .blog-hero-media {
+    min-height: 300px;
+  }
+
+  #page-about .blog-hero-content {
+    padding: 32px 40px;
+  }
+
+  #page-about .blog-feed {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  #page-about .blog-top-card .blog-card-headline {
+    font-size: 15px;
+  }
+
+  #page-about .blog-card-headline {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1500px) {
+  #page-about .blog-feed {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  #page-about .blog-hero-media {
+    min-height: 340px;
+  }
+}
+
+/* ═══════════════ RESUME PAGE ═══════════════ */
+
+.resume-section {
+  margin-bottom: 28px;
+}
+
+.resume-section-title {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.collapsible-section.is-collapsed .collapsible-header {
+  margin-bottom: 0;
+}
+
+.collapsible-header {
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.15s ease;
+}
+
+.collapsible-header::before {
+  content: '+';
+  color: var(--dim);
+  font-weight: 400;
+  flex-shrink: 0;
+}
+
+.collapsible-section:not(.is-collapsed) .collapsible-header::before {
+  content: '−';
+}
+
+.collapsible-section.is-collapsed .collapsible-body {
+  display: none;
+}
+
+.collapsible-header:hover {
+  color: var(--fg);
+}
+
+.collapsible-header:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.resume-entry {
+  margin-bottom: 16px;
+}
+
+.resume-role {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.resume-company {
+  color: var(--accent);
+}
+
+.resume-period {
+  color: var(--dim);
+  font-size: 12px;
+}
+
+#page-careers .resume-company,
+#page-careers .pub-org,
+#page-careers .pub-desc,
+#page-careers .pub-authors,
+#page-careers .pub-venue .pub-status,
+#page-careers .accomplishments-block .status-value,
+#page-careers .accomplishments-block .status-value span {
+  color: var(--fg);
+}
+
+#page-careers .pub-desc li::before {
+  color: var(--fg);
+}
+
+#page-careers .resume-score {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.accomplishments-block .status-row {
+  display: grid;
+  grid-template-columns: 13.5rem 1fr;
+  column-gap: 2.5rem;
+  row-gap: 0.35rem;
+  align-items: baseline;
+}
+
+.accomplishments-block .status-label {
+  min-width: 0;
+  color: var(--accent);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.accomplishments-block .status-value {
+  min-width: 0;
+  line-height: 1.5;
+}
+
+.publications-block {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.pub-entry {
+  padding: 0 0 0 16px;
+  border-left: 2px solid var(--accent-border);
+}
+
+.pub-venue {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  margin-bottom: 6px;
+}
+
+.pub-venue .pub-status {
+  font-weight: 400;
+  color: var(--dim);
+}
+
+.pub-venue .pub-org {
+  color: var(--dim);
+  font-weight: 400;
+}
+
+.pub-title {
+  color: var(--fg);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.45;
+  margin-bottom: 6px;
+  max-width: 640px;
+}
+
+.pub-authors {
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.55;
+  margin-bottom: 10px;
+  max-width: 640px;
+}
+
+.pub-authors .pub-self {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.pub-desc {
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 0 0 10px;
+  padding: 0;
+  max-width: 640px;
+  list-style: none;
+}
+
+.pub-desc li {
+  margin-bottom: 4px;
+}
+
+.pub-desc li::before {
+  content: '>';
+  color: var(--border);
+  margin-right: 8px;
+}
+
+.pub-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pub-links .tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-size: 11px;
+  text-decoration: none;
+  border-radius: 2px;
+  transition: all 0.15s;
+}
+
+.pub-links .tag:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.resume-desc {
+  color: var(--dim);
+  font-size: 13px;
+  margin-top: 4px;
+  padding-left: 16px;
+}
+
+.resume-desc li {
+  margin-bottom: 2px;
+  list-style: none;
+}
+
+.resume-desc li::before {
+  content: '>';
+  color: var(--border);
+  margin-right: 8px;
+}
+
+.skill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.skill-tag {
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  color: var(--dim);
+  font-size: 12px;
+  border-radius: 2px;
+  transition: all 0.15s;
+}
+
+.skill-tag:hover {
+  border-color: var(--accent-border);
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+/* ═══════════════ COMMAND BAR ═══════════════ */
+
+#cmd-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 0 8px;
+  flex-shrink: 0;
+  position: relative;
+  border-top: 1px solid var(--border);
+  margin-top: auto;
+}
+
+.prompt-host {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.prompt-sep {
+  color: var(--dim);
+}
+
+.prompt-dollar {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+#cmd-input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 14px;
+  caret-color: var(--accent);
+  padding: 0;
+}
+
+#cmd-input::placeholder {
+  color: var(--dim);
+}
+
+#cmd-response {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  background: #120e0c;
+  border: 1px solid var(--border);
+  padding: 12px 16px;
+  font-size: 13px;
+  white-space: pre;
+  line-height: 1.6;
+  display: none;
+  border-radius: 2px;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 100;
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.6);
+}
+
+#cmd-response.open {
+  display: block;
+  animation: cmdin 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cmdin {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════ NAV BAR ═══════════════ */
+
+#nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 16px 0 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  font-size: 13px;
+}
+
+.nav-prompt {
+  color: var(--dim);
+  margin-right: 12px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.nav-hint {
+  color: var(--dim);
+  font-size: 11px;
+  margin-right: 12px;
+  white-space: nowrap;
+}
+
+.nav-list {
+  display: flex;
+  gap: 0;
+}
+
+.nav-item {
+  padding: 4px 12px;
+  color: var(--dim);
+  cursor: pointer;
+  transition: all 0.1s;
+  white-space: nowrap;
+  font-size: 13px;
+  user-select: none;
+  border: 1px solid transparent;
+}
+
+.nav-item:hover {
+  color: var(--fg);
+  background: var(--surface);
+}
+
+.nav-item.active {
+  color: var(--bg);
+  background: var(--accent);
+  font-weight: 700;
+  border-color: var(--accent);
+  text-shadow: none;
+}
+
+/* ═══════════════ HELP OUTPUT ═══════════════ */
+
+.help-row {
+  display: inline;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.help-row:hover .help-cmd,
+.help-row.selected .help-cmd {
+  color: var(--accent);
+}
+
+.help-row:hover .help-comment,
+.help-row.selected .help-comment {
+  color: var(--fg);
+}
+
+.help-row.selected {
+  background: rgba(232, 133, 74, 0.12);
+  outline: 1px solid var(--accent);
+  border-radius: 2px;
+}
+
+.help-cmd {
+  color: var(--fg);
+  transition: color 0.15s, text-shadow 0.15s;
+}
+
+.help-comment {
+  color: var(--dim);
+  transition: color 0.15s;
+}
+
+::selection {
+  background: rgba(232, 133, 74, 0.25);
+}
+
+/* ═══════════════ HOVER EFFECTS ═══════════════ */
+
+/* --- Terminal Tooltip (Matilda etc) --- */
+.hover-reveal {
+  color: #e8c547;
+  position: relative;
+  cursor: pointer;
+  border-bottom: 1px dashed rgba(232, 197, 71, 0.3);
+  transition: text-shadow 0.3s ease;
+}
+
+.hover-reveal:hover {
+  text-shadow: none;
+}
+
+.hover-tip {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%) translateY(6px);
+  background: #080c0a;
+  border: 1px solid #e8c547;
+  padding: 12px 16px;
+  font-size: 11px;
+  line-height: 1.7;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 200;
+  opacity: 0;
+  clip-path: polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%);
+  transition: clip-path 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.3s ease,
+              transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6), 0 0 20px rgba(232, 197, 71, 0.08);
+}
+
+.hover-reveal:hover .hover-tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+}
+
+.hover-tip::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid #e8c547;
+}
+
+.tip-label { color: #e8c547; font-weight: 700; letter-spacing: 1px; }
+.tip-status { float: right; margin-left: 24px; color: #e8c547; }
+.tip-desc { color: #d4c48a; margin-top: 4px; }
+.tip-bar { margin-top: 6px; color: #e8c547; letter-spacing: -1px; }
+.tip-pct { color: #b0a56e; font-size: 10px; letter-spacing: 1px; margin-left: 8px; }
+
+
+/* --- Matilda hero (yellow) --- */
+.matilda-hero {
+  margin-bottom: 24px;
+}
+
+.matilda-art {
+  color: #e8c547 !important;
+}
+
+.matilda-logo {
+  color: #e8c547 !important;
+}
+
+.matilda-logo .logo-char {
+  opacity: 0.5;
+  transition: opacity 0.3s ease, color 0.3s ease;
+}
+
+.matilda-logo .logo-char.logo-trail {
+  color: #fff0a0;
+}
+
+.ascii-art {
+  cursor: default;
+}
+
+/* --- Nav item underline slide --- */
+.nav-item {
+  position: relative;
+  overflow: hidden;
+}
+
+.nav-item::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--accent);
+  transform: translateX(-101%);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-item:hover::before {
+  transform: translateX(0);
+}
+
+.nav-item.active::before {
+  display: none;
+}
+
+/* --- Status Badge sweep --- */
+.status-badge {
+  position: relative;
+  overflow: hidden;
+}
+
+.status-badge::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(232, 133, 74, 0.2), transparent);
+}
+
+a.status-badge:hover::before {
+  left: 100%;
+  transition: left 0.5s ease;
+}
+
+/* --- Text Scramble --- */
+.scramble-text {
+  display: inline;
+  position: relative;
+}
+
+.scramble-text .scramble-char {
+  display: inline-block;
+  transition: none;
+}
+
+.scramble-text .scramble-char.glitching {
+  color: var(--dim);
+}
+
+.about-text em {
+  cursor: default;
+}
+
+/* --- Skill tag micro-glitch --- */
+@keyframes tagflash {
+  0% { opacity: 1; transform: translate(0, 0); }
+  25% { opacity: 0.8; transform: translate(1px, 0); }
+  50% { opacity: 0.6; transform: translate(-1px, 0); }
+  75% { opacity: 0.8; transform: translate(1px, 0); }
+  100% { opacity: 1; transform: translate(0, 0); }
+}
+
+.skill-tag:hover, .project-detail .tag:hover {
+  animation: tagflash 0.15s ease 1;
+}
+
+/* ═══════════════ RESPONSIVE ═══════════════ */
+
+@media (max-width: 760px) {
+  html { font-size: 13px; }
+  #app { padding: 0 16px; }
+  .hero-row { gap: 12px; margin-top: 12px; }
+  .ascii-art { font-size: 9px; letter-spacing: -0.5px; }
+  .project-row {
+    grid-template-columns: 1fr;
+    gap: 2px 0;
+  }
+  .project-size, .project-date {
+    display: none;
+  }
+  .status-label { min-width: 100px; }
+  .accomplishments-block .status-row {
+    grid-template-columns: 1fr;
+    row-gap: 0.15rem;
+    margin-bottom: 0.75rem;
+  }
+  .nav-hint { display: none; }
+  .tip-text { display: none; }
+
+  /* Mobile layout: let content flow naturally, cmd-bar sits after content */
+  body { overflow-y: auto; }
+  #app { height: auto; min-height: 100dvh; overflow: visible; }
+  #main-output {
+    flex: none;
+    overflow-y: visible;
+    padding-top: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Nav header on mobile */
+  #nav-bar {
+    padding: 12px 0 10px;
+  }
+  .nav-list {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    flex: 1;
+  }
+  .nav-item {
+    flex: 1 1 auto;
+    padding: 6px 6px;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    text-align: center;
+  }
+
+  /* Cmd bar - prevent iOS zoom with 16px font */
+  #cmd-bar {
+    border-top: 1px solid var(--border);
+    padding: 12px 0;
+    margin-top: 16px;
+    padding-bottom: calc(env(safe-area-inset-bottom, 12px) + 16px);
+  }
+  #cmd-input {
+    font-size: 16px;
+  }
+
+  /* Larger touch targets */
+  .project-row {
+    padding: 10px 8px;
+    min-height: 44px;
+  }
+  .skill-tag, .project-detail .tag {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
+  /* Tooltip - fixed centered on mobile */
+  .hover-tip {
+    position: fixed;
+    bottom: auto;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: normal;
+    max-width: calc(100vw - 32px);
+    opacity: 0;
+    clip-path: polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%);
+  }
+  .hover-reveal:hover .hover-tip {
+    transform: translate(-50%, -50%);
+  }
+  .hover-tip::after {
+    display: none;
+  }
+
+  .blog-hero {
+    grid-template-columns: 1fr;
+  }
+  .blog-hero-content {
+    border-left: none;
+    border-top: 1px solid var(--blog-rule);
+    padding: 20px;
+  }
+  .blog-top-strip {
+    grid-template-columns: 1fr;
+  }
+  .blog-page-layout {
+    grid-template-columns: 1fr;
+  }
+  .blog-sidebar {
+    position: static;
+    max-height: none;
+    order: 2;
+  }
+  .blog-feed {
+    grid-template-columns: 1fr;
+  }
+  .blog-masthead {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  #app { padding: 0 12px; }
+  .ascii-art { font-size: 6.5px; line-height: 1.1; letter-spacing: -0.5px; }
+  .nav-item { font-size: 10px; padding: 6px 4px; min-height: 32px; letter-spacing: -0.3px; }
+  .bio-text, .about-text { font-size: 13px; }
+  .status-badge { font-size: 11px; }
+  #page-matilda .penrose-stage { min-height: 320px; padding: 32px 12px 24px; }
+  #page-matilda .penrose-svg { max-height: 420px; }
+  #page-matilda .penrose-hud { font-size: 8px; letter-spacing: 0.1em; }
+
+  #app.gallery-mode {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  #app.gallery-mode #main-output {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+}
+
+</style>
+</head>
+<body>
+
+<!-- egg 1/7: you found the source code comment. keep looking. -->
+<div id="hire-me" style="display:none" data-message="If you're reading this in the inspector, you found the easter egg. Say hi → visprasadh.k@gmail.com" data-role="curious-engineer" aria-hidden="true"></div>
+
+<div id="app">
+
+  <!-- ═══════════════ NAV BAR ═══════════════ -->
+  <div id="nav-bar">
+    <span class="nav-hint">root@vi/nav > SELECT MODULE [↑↓ arrows + ENTER or click]</span>
+    <div class="nav-list" id="nav-list"></div>
+  </div>
+
+  <!-- ═══════════════ MAIN OUTPUT ═══════════════ -->
+  <div id="main-output">
+
+    <!-- HOME -->
+    <div id="page-home" class="page active">
+      <div class="hero-row">
+        <!-- <pre class="ascii-logo" id="logo-pathfinder"></pre> -->
+        <pre class="ascii-art">
+  ██╗  ██╗  ███████╗  ██╗       ██╗       ██████╗  ██╗
+  ██║  ██║  ██╔════╝  ██║       ██║      ██╔═══██╗ ██║
+  ███████║  ███████╗  ██║       ██║      ██║   ██║ ██║
+  ██║  ██║  ██╔════╝  ██║       ██║      ██║   ██║ ╚═╝
+  ██║  ██║  ███████╗  ██║█████  ██║█████ ╚██████╔╝ ██╗
+  ╚═╝  ╚═╝  ╚══════╝  ╚═╝╚════╝ ╚═╝╚════╝ ╚═════╝  ╚═╝
+        </pre>
+      </div>
+
+      <div class="prompt-line">$ <span>whoami</span></div>
+      <div class="bio-text">
+        I am Vishnuprasadh Kumaravelu, a Joint Doctoral Student in Artificial Intelligence at Deakin University and Indian Institute of Technology Hyderabad. I work with 
+        <a href="https://people.iith.ac.in/srijith" class="bio-link" target="_blank" rel="noopener noreferrer">Dr. Srijith P K</a> 
+        of the Bayesian Reasoning and INference Lab at IIT Hyderabad and 
+        <a href="https://experts.deakin.edu.au/2643-sunil-gupta" class="bio-link" target="_blank" rel="noopener noreferrer">Dr. Sunil Gupta</a> 
+        of the Applied Artificial Intelligence Initiative at Deakin University. My research focuses on the the interplay between learning and forgetting in Large Language Models. Apart from my research, I enjoy tennis, design, photography and literature.
+      </div>
+      <style>
+        .bio-text .bio-link {
+          color: inherit;
+          text-decoration: underline;
+          transition: color 0.15s;
+        }
+        .bio-text .bio-link:hover,
+        .bio-text .bio-link:focus {
+          color: var(--accent, orange);
+        }
+      </style>
+
+
+      <div class="prompt-line">$ <span>cat status.txt</span></div>
+      <div class="status-block">
+        <div class="status-row"><span class="status-label">LOCATION</span><span class="status-value">Hyderabad, India | <s>Geelong, Australia</s></span></div>
+  
+        <div class="status-row"><span class="status-label">FOCUS</span><span class="status-value">Continual Learning | Machine Unlearning | Parameter Efficiency | Interpretability</span></div>
+        <div class="status-row"><span class="status-label">CONTACT</span><span class="status-value"><a href="mailto:visprasadh.k@gmail.com" class="email-link">visprasadh.k@gmail.com</a></span></div>
+      </div>
+
+      <a href="https://www.linkedin.com/in/vis-prasadh" target="_blank" rel="noopener noreferrer" class="status-badge" style="text-decoration:none;display:inline-block;cursor:pointer;">
+        LINKEDIN
+      </a>
+
+      <a href="https://github.com/visprasadh" target="_blank" rel="noopener noreferrer" class="status-badge" style="text-decoration:none;display:inline-block;cursor:pointer;">
+        GITHUB
+      </a>
+
+      <a href="https://scholar.google.com/citations?user=LGJaD-UAAAAJ&hl=en" target="_blank" rel="noopener noreferrer" class="status-badge" style="text-decoration:none;display:inline-block;cursor:pointer;">
+        SCHOLAR
+      </a>
+
+      <a href="https://x.com/vis_prasadh" target="_blank" rel="noopener noreferrer" class="status-badge" style="text-decoration:none;display:inline-block;cursor:pointer;">
+        X/TWITTER
+      </a>
+
+      <a href="https://sites.google.com/view/brainiith/people" target="_blank" rel="noopener noreferrer" class="status-badge" style="text-decoration:none;display:inline-block;cursor:pointer;">
+        IIT HYDERABAD
+      </a>
+
+      <a href="https://experts.deakin.edu.au/65680-vishnuprasadh-kumaravelu/about" target="_blank" rel="noopener noreferrer" class="status-badge" style="text-decoration:none;display:inline-block;cursor:pointer;">
+        DEAKIN
+      </a>
+
+      <div class="tip-text">TIP: ↑↓ arrows to navigate - type <span style="color:var(--fg)">help</span> for commands</div>
+      <div class="tip-text">Design inspired by <a href="https://maincode.com" target="_blank" rel="noopener noreferrer" style="color:var(--fg)">Maincode</a></div>
+    </div>
+
+    <!-- WORK -->
+    <div id="page-work" class="page">
+      <div class="prompt-line">$ <span>ls -la /research/</span></div>
+      <div class="section-header">// PREPRINTS</div>
+
+      <div class="project-grid">
+        <div class="project-row" data-detail="detail-1">
+          <span class="project-name">arXiv</span>
+          <span class="project-date">Apr 2026</span>
+          <span class="project-desc">Post-Optimization Adaptive Rank Allocation for LoRA
+          </span>
+        </div>
+        <div class="project-detail" id="detail-1">
+          <div class="pub-authors"><span class="pub-self">Vishnuprasadh Kumaravelu</span>, Srijith P. K., Sunil Gupta</div>
+          Exponential growth in the scale of modern foundation models has led to the widespread adoption of Low-Rank Adaptation (LoRA) as a parameter-efficient fine-tuning technique. However, standard LoRA implementations disregard the varying intrinsic dimensionality of model layers and enforce a uniform rank, leading to parameter redundancy. We propose Post-Optimization Adaptive Rank Allocation (PARA), a data-free compression method for LoRA that integrates seamlessly into existing fine-tuning pipelines. PARA leverages Singular Value Decomposition to prune LoRA ranks using a global threshold over singular values across all layers. This results in non-uniform rank allocation based on layer-wise spectral importance. As a post-hoc method, PARA circumvents the training modifications and resulting instabilities that dynamic architectures typically incur. We empirically demonstrate that PARA reduces parameter count by 75-90\% while preserving the predictive performance of the original, uncompressed LoRA across multiple vision and language benchmarks. Code will be published upon acceptance.
+          <br><br>
+          <a class="tag" href="https://arxiv.org/abs/2604.27796" target="_blank" rel="noopener noreferrer">PAPER</a>
+          <a class="tag" href="https://github.com/visprasadh" target="_blank" rel="noopener noreferrer">CODE</a>
+   
+        </div>
+
+        <div class="project-row" data-detail="detail-5">
+          <span class="project-name">arXiv</span>
+          <span class="project-date">Sep 2025</span>
+          <span class="project-desc">An Unlearning Framework for Continual Learning
+          </span>
+        </div>
+        <div class="project-detail" id="detail-5">
+          <div class="pub-authors"><span class="pub-self">Vishnuprasadh Kumaravelu</span>, Sayanta Adhikari, Srijith P. K.</div>
+          Growing concerns surrounding AI safety and data privacy have driven the development of Machine Unlearning as a potential solution. However, current machine unlearning algorithms are designed to complement the offline training paradigm. The emergence of the Continual Learning (CL) paradigm promises incremental model updates, enabling models to learn new tasks sequentially. Naturally, some of those tasks may need to be unlearned to address safety or privacy concerns that might arise. We find that applying conventional unlearning algorithms in continual learning environments creates two critical problems: performance degradation on retained tasks and task relapse, where previously unlearned tasks resurface during subsequent learning. Furthermore, most unlearning algorithms require data to operate, which conflicts with CL's philosophy of discarding past data. A clear need arises for unlearning algorithms that are data-free and mindful of future learning. To that end, we propose UnCLe, an Unlearning framework for Continual Learning. UnCLe employs a hypernetwork that learns to generate task-specific network parameters, using task embeddings. Tasks are unlearned by aligning the corresponding generated network parameters with noise, without requiring any data. Empirical evaluations on several vision data sets demonstrate UnCLe's ability to sequentially perform multiple learning and unlearning operations with minimal disruption to previously acquired knowledge.
+          <br><br>
+          <a class="tag" href="https://arxiv.org/abs/2509.17530" target="_blank" rel="noopener noreferrer">PAPER</a>
+          <a class="tag" href="https://github.com/visprasadh" target="_blank" rel="noopener noreferrer">CODE</a>
+   
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-top: 28px;">// PUBLICATIONS</div>
+      <div class="project-grid">
+        <div class="project-row" data-detail="detail-2">
+          <span class="project-name">WACV 2025</span>
+          <span class="project-date">Feb 2025</span>
+          <span class="project-desc">EvoCL: Continual Learning over Evolving Domains</span>
+        </div>
+        <div class="project-detail" id="detail-2">
+          <div class="pub-authors"><span class="pub-self">Vishnuprasadh Kumaravelu</span>, Srijith P. K., Sunil Gupta</div>
+          Continual Learning aspires to build models capable of
+learning new tasks, without forgetting previously learnt
+tasks. In real-world settings, the distributions underlying
+the tasks are prone to shift. This necessitates a model capable of observing how the task distributions drift with time
+and adapt proactively. We present a novel framework of
+continual learning under evolving domains. Our approach
+employs a hypernetwork with separate embeddings conditioned on both domain and task to address this problem.
+The hypernetwork generates customised classifier weights
+corresponding to any domain-task pair. We employ a separate network that is trained end to end along with the hypernetwork to predict the next domain embedding, which
+in turn helps to generate classifier parameters corresponding to the next future domain in the evolution. We conduct
+extensive experiments on various datasets with a wide variety of distribution shifts to demonstrate the efficacy of our
+model in generalizing to future domains across all the tasks.
+          <br><br>
+          <a class="tag" href="https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=10943651" target="_blank" rel="noopener noreferrer">PAPER</a>
+          <a class="tag" href="https://github.com/visprasadh" target="_blank" rel="noopener noreferrer">CODE</a>
+   
+        </div>
+
+        <div class="project-row" data-detail="detail-3">
+          <span class="project-name">CODS 2024</span>
+          <span class="project-date">Dec 2024</span>
+          <span class="project-desc">Drift-aware Neural Hawkes Process for Time-to-Event Modelling
+          </span>
+        </div>
+        <div class="project-detail" id="detail-3">
+          <div class="pub-authors">Vaibhav Shah, Manisha Dubey, <span class="pub-self">Vishnuprasadh Kumaravelu</span>, Srijith P. K.</div>
+          Recent advances in neural temporal point processes (TPPs) have improved modeling the continuous-time event sequences. Such sequences comprise discrete events in continuous time and are associated with many applications like social media, healthcare etc. However, in real-world applications, the distribution of event patterns may be subjected to drift and evolve over time. We address this practical and challenging problem of evolving domain generalization for time-to-event modeling. In this work, we present DriftHawkes, a unified framework that can capture drift in the event distribution and adapt to predict the time of occurrence of events. We employ an LSTM-based sequential model to characterize the drift in the event data distribution. Conditioned on this LSTM, we leverage a hypernetwork to dynamically generate weights of a neural Hawkes process which learns to predict the event occurrence times. We demonstrate the application of the proposed framework on synthetic and real-world dataset. Our results prove the efficacy of the proposed approach, leading to better modeling of events.
+          <br><br>
+          <a class="tag" href="https://dl.acm.org/doi/10.1145/3703323.3703753" target="_blank" rel="noopener noreferrer">PAPER</a>
+          <a class="tag" href="https://github.com/visprasadh" target="_blank" rel="noopener noreferrer">CODE</a>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- BLOG -->
+    <div id="page-about" class="page">
+
+      <header class="blog-masthead" id="blog-masthead">
+        <div class="blog-masthead-title">THE FEED</div>
+        <nav class="blog-filters" aria-label="Filter posts">
+          <button type="button" class="blog-filter active" data-filter="all">ALL</button>
+          <button type="button" class="blog-filter" data-filter="research">RESEARCH</button>
+          <button type="button" class="blog-filter" data-filter="writing">WRITING</button>
+        </nav>
+      </header>
+
+      <div class="blog-page-layout">
+        <div class="blog-main">
+      <div id="blog-index">
+        <div id="blog-hero-slot"></div>
+        <div id="blog-top-strip" class="blog-top-strip"></div>
+        <div id="blog-feed" class="blog-feed"></div>
+      </div>
+
+      <div id="blog-article-view" class="blog-article-view" hidden>
+        <button type="button" class="blog-back-btn" id="blog-back-btn">← BACK TO FEED</button>
+        <div id="blog-article-mount"></div>
+      </div>
+
+        </div>
+
+        <aside class="blog-sidebar" id="blog-sidebar">
+          <h3 class="blog-sidebar-title">LATEST</h3>
+          <ol class="blog-ranked" id="blog-ranked-list"></ol>
+        </aside>
+      </div>
+
+    </div>
+
+
+    <!-- GALLERY -->
+    <div id="page-matilda" class="page">
+
+      <div class="prompt-line">$ <span>./penrose_tribar --rotate</span></div>
+
+      <div class="penrose-stage">
+        <div class="penrose-viewport">
+          <svg id="penrose-svg" class="penrose-svg" viewBox="0 0 600 600" aria-label="Penrose triangle" role="img">
+            <defs>
+              <filter id="penrose-neon" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <g id="penrose-shape" class="penrose-shape" filter="url(#penrose-neon)"></g>
+          </svg>
+        </div>
+        <div class="penrose-hud">
+          ◈ penrose_tribar.sys // <span>impossible geometry</span><br>
+          rot_y <span class="penrose-bar"></span> sync<br>
+          status: <span>paradox stable</span>
+        </div>
+      </div>
+
+      <p class="about-text penrose-caption">Gallery coming soon.</p>
+
+    </div>
+
+    <!-- CV -->
+    <div id="page-careers" class="page">
+      <div class="prompt-line">$ <span>cat cv.md</span></div>
+
+      <div class="bio-text" style="margin-top: 8px;">
+        I am Vishnuprasadh Kumaravelu, a Joint Doctoral Student in Artificial Intelligence at Deakin University and Indian Institute of Technology Hyderabad. I work with
+        <a href="https://people.iith.ac.in/srijith" class="bio-link" target="_blank" rel="noopener noreferrer">Dr. Srijith P K</a>
+        of the Bayesian Reasoning and INference Lab at IIT Hyderabad and
+        <a href="https://experts.deakin.edu.au/2643-sunil-gupta" class="bio-link" target="_blank" rel="noopener noreferrer">Dr. Sunil Gupta</a>
+        of the Applied Artificial Intelligence Initiative at Deakin University. My research focuses on the the interplay between learning and forgetting in Large Language Models. Apart from my research, I enjoy tennis, design, photography and literature.
+      </div>
+
+      <div style="margin-top: 16px;">
+        <a href="mailto:visprasadh.k@gmail.com" class="status-badge" style="text-decoration:none;display:inline-block;cursor:pointer;">
+          EMAIL
+        </a>
+
+        <a href="https://www.linkedin.com/in/vis-prasadh" target="_blank" rel="noopener noreferrer" class="status-badge" style="text-decoration:none;display:inline-block;cursor:pointer;">
+          LINKEDIN
+        </a>
+
+        <a href="https://github.com/visprasadh" target="_blank" rel="noopener noreferrer" class="status-badge" style="text-decoration:none;display:inline-block;cursor:pointer;">
+          GITHUB
+        </a>
+
+        <a href="https://scholar.google.com/citations?user=LGJaD-UAAAAJ&hl=en" target="_blank" rel="noopener noreferrer" class="status-badge" style="text-decoration:none;display:inline-block;cursor:pointer;">
+          SCHOLAR
+        </a>
+
+        <a href="https://x.com/vis_prasadh" target="_blank" rel="noopener noreferrer" class="status-badge" style="text-decoration:none;display:inline-block;cursor:pointer;">
+          X/TWITTER
+        </a>
+
+        <a href="https://sites.google.com/view/brainiith/people" target="_blank" rel="noopener noreferrer" class="status-badge" style="text-decoration:none;display:inline-block;cursor:pointer;">
+          IIT HYDERABAD
+        </a>
+
+        <a href="https://experts.deakin.edu.au/65680-vishnuprasadh-kumaravelu/about" target="_blank" rel="noopener noreferrer" class="status-badge" style="text-decoration:none;display:inline-block;cursor:pointer;">
+          DEAKIN
+        </a>
+      </div>
+
+      <div class="resume-section" style="margin-top: 28px;">
+        <div class="resume-section-title">// EDUCATION</div>
+
+        <div class="resume-entry">
+          <div class="resume-role">Joint PhD: Artificial Intelligence</div>
+          <div class="resume-company">IIT Hyderabad &amp; Deakin University</div>
+          <div class="resume-period resume-score">CGPA: 8.1</div>
+        </div>
+
+        <div class="resume-entry">
+          <div class="resume-role">B. Tech Computer Science Engineering</div>
+          <div class="resume-company">National Institute of Technology Puducherry</div>
+          <div class="resume-period resume-score">CGPA: 9.27</div>
+        </div>
+
+        <div class="resume-entry">
+          <div class="resume-role">Higher Secondary</div>
+          <div class="resume-company">Petit Seminaire Higher Secondary School</div>
+          <div class="resume-period resume-score">Percentage: 90.8%</div>
+        </div>
+
+        <div class="resume-entry">
+          <div class="resume-role">High School — SSLC</div>
+          <div class="resume-company">Petit Seminaire Higher Secondary School</div>
+          <div class="resume-period resume-score">Percentage: 98.8%</div>
+        </div>
+      </div>
+
+      <div class="resume-section">
+        <div class="resume-section-title">// WORK EXPERIENCE</div>
+
+        <div class="publications-block">
+          <div class="pub-entry">
+            <div class="pub-venue"><span class="pub-org">Tiger Analytics</span> · Jan 2022 – Jun 2022</div>
+            <div class="pub-title">Data Science Intern</div>
+            <ul class="pub-desc">
+              <li>Built clustering and classification models for an R&amp;D IoT platform under Nestlé Purina.</li>
+            </ul>
+          </div>
+
+          <div class="pub-entry">
+            <div class="pub-venue"><span class="pub-org">National Centre for Polar and Ocean Research</span> · May 2021 – Jun 2021</div>
+            <div class="pub-title">Data Science &amp; ML Intern</div>
+            <ul class="pub-desc">
+              <li>Performed analysis on Antarctic weather data using Python and associated data science libraries and built a data dashboard with Django.</li>
+            </ul>
+          </div>
+
+          <div class="pub-entry">
+            <div class="pub-venue"><span class="pub-org">Outshade Digital Media</span> · Oct 2020 – Dec 2020</div>
+            <div class="pub-title">Flutter Development Intern</div>
+            <ul class="pub-desc">
+              <li>Built three cross-platform mobile apps and two web apps. Performed UX design and full-stack app development with Figma, Flutter, and Firebase.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="resume-section">
+        <div class="resume-section-title">// PUBLICATIONS</div>
+
+        <div class="publications-block">
+          <div class="pub-entry">
+            <div class="pub-venue">arXiv · Apr 2026</div>
+            <div class="pub-title">Post-Optimization Adaptive Rank Allocation for LoRA</div>
+            <div class="pub-authors"><span class="pub-self">Vishnuprasadh Kumaravelu</span>, Srijith P. K., Sunil Gupta</div>
+            <div class="pub-links">
+              <a class="tag" href="https://arxiv.org/abs/2604.27796" target="_blank" rel="noopener noreferrer">PAPER</a>
+              <a class="tag" href="https://github.com/visprasadh" target="_blank" rel="noopener noreferrer">CODE</a>
+            </div>
+          </div>
+
+          <div class="pub-entry">
+            <div class="pub-venue">arXiv · Sep 2025</div>
+            <div class="pub-title">UnCLe: An Unlearning Framework for Continual Learning</div>
+            <div class="pub-authors"><span class="pub-self">Vishnuprasadh Kumaravelu</span>, Sayanta Adhikari, Srijith P. K.</div>
+            <div class="pub-links">
+              <a class="tag" href="https://arxiv.org/abs/2509.17530" target="_blank" rel="noopener noreferrer">PAPER</a>
+            </div>
+          </div>
+
+          <div class="pub-entry">
+            <div class="pub-venue">WACV 2025</div>
+            <div class="pub-title">EvoCL: Continual Learning over Evolving Domains</div>
+            <div class="pub-authors"><span class="pub-self">Vishnuprasadh Kumaravelu</span>, Srijith P. K., Sunil Gupta</div>
+            <div class="pub-links">
+              <a class="tag" href="https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=10943651" target="_blank" rel="noopener noreferrer">PAPER</a>
+              <a class="tag" href="https://github.com/visprasadh" target="_blank" rel="noopener noreferrer">CODE</a>
+            </div>
+          </div>
+
+          <div class="pub-entry">
+            <div class="pub-venue">CODS 2024</div>
+            <div class="pub-title">Drift-aware Neural Hawkes Process for Time-to-Event Modelling</div>
+            <div class="pub-authors">Vaibhav Shah, Manisha Dubey, <span class="pub-self">Vishnuprasadh Kumaravelu</span>, Srijith P. K.</div>
+            <div class="pub-links">
+              <a class="tag" href="https://dl.acm.org/doi/10.1145/3703323.3703753" target="_blank" rel="noopener noreferrer">PAPER</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="resume-section">
+        <div class="resume-section-title">// PROJECTS</div>
+
+        <div class="publications-block">
+          <div class="pub-entry">
+            <div class="pub-venue"><span class="pub-org">JIPMER</span> · Flutter · Firebase</div>
+            <div class="pub-title">JIPTAG</div>
+            <ul class="pub-desc">
+              <li>Increased hospital operational efficiency at JIPMER during the Covid crisis with a mobile bed management system built with Flutter and Firebase.</li>
+              <li>Owing to the urgency of the situation, the project went from concept to deployment within 3 weeks.</li>
+            </ul>
+            <div class="pub-links">
+              <a class="tag" href="https://github.com/visprasadh/jiptag" target="_blank" rel="noopener noreferrer">CODE</a>
+            </div>
+          </div>
+
+          <div class="pub-entry">
+            <div class="pub-venue"><span class="pub-org">Government of Puducherry</span> · Flutter · Firebase · Android</div>
+            <div class="pub-title">Hope</div>
+            <ul class="pub-desc">
+              <li>Not-for-profit Android app developed for the Govt. of Puducherry to help daily wage workers displaced by the pandemic find a job, built with Flutter and Firebase.</li>
+            </ul>
+            <div class="pub-links">
+              <a class="tag" href="https://github.com/visprasadh" target="_blank" rel="noopener noreferrer">CODE</a>
+            </div>
+          </div>
+
+          <div class="pub-entry">
+            <div class="pub-venue"><span class="pub-org">NIT Puducherry</span> · Ethereum Blockchain</div>
+            <div class="pub-title">Distributed EHR with Blockchain</div>
+            <ul class="pub-desc">
+              <li>A distributed electronic health records framework built on top of the Ethereum Blockchain.</li>
+            </ul>
+            <div class="pub-links">
+              <a class="tag" href="https://github.com/visprasadh/asterix" target="_blank" rel="noopener noreferrer">FRONTEND</a>
+              <a class="tag" href="https://github.com/visprasadh/vitalstatistix" target="_blank" rel="noopener noreferrer">BACKEND</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="resume-section">
+        <div class="resume-section-title">// ACCOMPLISHMENTS</div>
+        <div class="status-block accomplishments-block">
+          <div class="status-row"><span class="status-label">1st Prize</span><span class="status-value">Bihar Election Data Science Hackathon — Spotle.ai (National Level)</span></div>
+          <div class="status-row"><span class="status-label">1st Prize</span><span class="status-value">Gizmo Geeks CS &amp; Technology Quiz — CSI - DMCE (National Level)</span></div>
+          <div class="status-row"><span class="status-label">Represented IIM Kalpakkam</span><span class="status-value">BPM Materials Quiz — Indira Gandhi Centre for Atomic Research (National Level)</span></div>
+          <div class="status-row"><span class="status-label">Founding President</span><span class="status-value">Studio 609 — Design Club, NIT Puducherry</span></div>
+          <div class="status-row"><span class="status-label">President</span><span class="status-value">Literary Committee, NIT Puducherry</span></div>
+          <div class="status-row"><span class="status-label">Secretary</span><span class="status-value">Photography Club, NIT Puducherry</span></div>
+          <div class="status-row"><span class="status-label">Class Representative</span><span class="status-value">NIT Puducherry — Semesters 1 through 5</span></div>
+          <div class="status-row"><span class="status-label">Mess Representative</span><span class="status-value">NIT Puducherry — Semesters 6 &amp; 7</span></div>
+        </div>
+      </div>
+
+      <a href="./cv.pdf" target="_blank" rel="noopener" class="status-badge" style="margin-top: 24px;">PDF</a>
+
+    </div>
+
+  </div>
+
+  <!-- ═══════════════ COMMAND BAR ═══════════════ -->
+  <div id="cmd-bar">
+    <span class="prompt-host">vis</span><span class="prompt-sep">:</span><span class="prompt-dollar">~$</span>
+    <input id="cmd-input" type="text" placeholder="type a command (try: help)" autocomplete="off" spellcheck="false">
+    <div id="cmd-response"></div>
+  </div>
+
+  <!-- egg 3/7: still here? type "xyzzy" in the terminal. -->
+</div>
+
+
+<script>
+
+/* ═══════════════ CONFIG ═══════════════ */
+
+const PAGES = [
+  { id: 'page-home',    label: '01._ABOUT' },
+  { id: 'page-work',    label: '02._RESEARCH' },
+  { id: 'page-about',   label: '03._BLOG' },
+  { id: 'page-matilda', label: '04._GALLERY' },
+  { id: 'page-careers', label: '05._CV' }
+];
+
+/* ═══════════════ STATE ═══════════════ */
+
+let navIdx = 0;
+const startTime = Date.now();
+let cmdHistory = [];
+let historyIdx = -1;
+
+/* ═══════════════ NAVIGATION ═══════════════ */
+
+function animatePageEntrance(pageEl) {
+  pageEl.classList.add('page-enter');
+  const children = Array.from(pageEl.children);
+  children.forEach((child, i) => {
+    child.style.animationDelay = (i * 35) + 'ms';
+  });
+  const duration = children.length * 35 + 300;
+  setTimeout(() => {
+    pageEl.classList.remove('page-enter');
+    children.forEach(c => c.style.animationDelay = '');
+  }, duration);
+}
+
+function navigateTo(idx) {
+  if (idx < 0 || idx >= PAGES.length) return;
+
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active');
+    p.classList.remove('page-enter');
+  });
+
+  // Stop logo animations when leaving
+  stopLogoAnimation();
+  stopMatildaAnimation();
+  stopPenroseAnimation();
+
+  // Show target
+  const target = document.getElementById(PAGES[idx].id);
+  if (target) {
+    target.classList.add('active');
+    animatePageEntrance(target);
+
+    // Start logo trail animation on home page
+    if (PAGES[idx].id === 'page-home') {
+      startLogoAnimation();
+    }
+    // Start penrose animation on gallery page
+    if (PAGES[idx].id === 'page-matilda') {
+      startPenroseAnimation();
+    }
+  }
+
+  navIdx = idx;
+  updateNav();
+  closeCmdResponse();
+
+  document.getElementById('app').classList.toggle('blog-mode', PAGES[idx].id === 'page-about');
+  document.getElementById('app').classList.toggle('gallery-mode', PAGES[idx].id === 'page-matilda');
+
+  if (PAGES[idx].id === 'page-about') {
+    ensureBlogLoaded().finally(() => resetBlogView());
+  }
+
+  // Scroll main-output to top
+  document.getElementById('main-output').scrollTop = 0;
+}
+
+function updateNav() {
+  document.querySelectorAll('.nav-item').forEach((el, i) => {
+    el.classList.toggle('active', i === navIdx);
+  });
+}
+
+/* ═══════════════ BUILD NAV ═══════════════ */
+
+function buildNav() {
+  const list = document.getElementById('nav-list');
+  PAGES.forEach((page, i) => {
+    const item = document.createElement('div');
+    item.className = 'nav-item' + (i === 0 ? ' active' : '');
+    item.textContent = page.label;
+    item.addEventListener('click', () => navigateTo(i));
+    list.appendChild(item);
+  });
+}
+
+/* ═══════════════ COMMANDS ═══════════════ */
+
+const CMDS = {
+  help: () => {
+    _helpCount = (_helpCount || 0) + 1;
+    _helpSelIdx = -1;
+    const h = (cmd, comment) => '  <span class="help-row" data-cmd="' + cmd + '"><span class="help-cmd">' + cmd + '</span>' + ' '.repeat(Math.max(1, 11 - cmd.length)) + '<span class="help-comment">// ' + comment + '</span></span>';
+    let out = '<span style="color:var(--accent)">// navigation</span>\n' +
+      h('about', 'about page') + '\n' + h('research', 'research & publications') + '\n' +
+      h('blog', 'blog & writing') + '\n' + h('gallery', 'photo gallery') + '\n' +
+      h('cv', 'curriculum vitae') + '\n' + h('email', 'copy email') + '\n' +
+      h('clear', 'clear response') + '\n' +
+      '\n<span style="color:var(--accent)">// fun</span>\n' +
+      h('fortune', 'dev wisdom') + '\n' + h('cowsay', 'moo') + '\n' + h('flip', 'flip the page') + '\n' +
+      h('disco', 'party mode') + '\n' + h('gravity', 'things fall') + '\n' + h('party', 'confetti');
+    if (_helpCount >= 3) {
+      out += '\n\n<span style="color:var(--err);opacity:0.5;font-style:italic">you\'ve typed help ' + _helpCount + ' times. the terminal respects persistence.\ntry: xyzzy, bosskey, or the konami code</span>';
+    }
+    return out;
+  },
+  home:     () => { navigateTo(0); return null; },
+  about:    () => { navigateTo(0); return null; },
+  research: () => { navigateTo(1); return null; },
+  work:     () => { navigateTo(1); return null; },
+  blog:     () => { navigateTo(2); return null; },
+  gallery:  () => { navigateTo(3); return null; },
+  cv:       () => { navigateTo(4); return null; },
+  matilda:  () => { navigateTo(3); return null; },
+  careers:  () => { navigateTo(4); return null; },
+  email:  () => {
+    navigator.clipboard?.writeText('visprasadh.k@gmail.com');
+    return 'visprasadh.k@gmail.com copied to clipboard.';
+  },
+  clear:  () => { closeCmdResponse(); return null; },
+  hello: () => 'hello, human. welcome.\n<span style="opacity:0.4">glad you made it.</span>',
+  hi: () => CMDS.hello(),
+  '42': () => '<span style="color:var(--accent)">42</span>\n\nthe answer to life, the universe, and everything.\n<span style="opacity:0.4">but what was the question?</span>',
+  vim: () => 'you\'re stuck now. <span style="opacity:0.5">press :q! to escape.</span>\n\n<span style="opacity:0.3">...just kidding. or am i?</span>',
+  emacs: () => '<span style="color:var(--accent)">M-x butterfly</span>\n\n<span style="opacity:0.5">is this an editor or an operating system?</span>',
+  please: () => '<span style="color:var(--accent)">manners detected.</span>\naccess level: unchanged.\n<span style="opacity:0.4">but we appreciate it.</span>',
+  sorry: () => 'it\'s okay. computers don\'t hold grudges.\n<span style="opacity:0.4">...most of the time.</span>',
+  'no': () => 'yes.',
+  'yes': () => 'no.',
+  gravity: () => { gravityDrop(); return null; },
+  xyzzy: () => '<span style="color:var(--accent)">nothing happens.</span>\n\n<span style="opacity:0.3">...or does it?</span>\n<span style="opacity:0.15">you are in a maze of twisty little passages, all alike.</span>',
+  plugh: () => 'a hollow voice says "fool."',
+  'barrel roll': () => {
+    document.getElementById('app').style.transition = 'transform 1s ease-in-out';
+    document.getElementById('app').style.transform = 'rotate(360deg)';
+    setTimeout(() => {
+      document.getElementById('app').style.transform = '';
+      setTimeout(() => { document.getElementById('app').style.transition = ''; }, 1000);
+    }, 1000);
+    return null;
+  },
+  'do a barrel roll': () => CMDS['barrel roll'](),
+  disco: () => {
+    let i = 0;
+    const app = document.getElementById('app');
+    const iv = setInterval(() => {
+      document.body.style.filter = 'hue-rotate(' + (i * 50 % 360) + 'deg) saturate(2.5) brightness(1.1)';
+      app.style.transform = 'translate(' + (Math.random() * 3 - 1.5) + 'px, ' + (Math.random() * 3 - 1.5) + 'px)';
+      i++;
+      if (i > 40) { clearInterval(iv); document.body.style.filter = ''; app.style.transform = ''; }
+    }, 80);
+    return '<span style="color:var(--accent)">🕺 untz untz untz</span>';
+  },
+  ':q!': () => 'this is not vim. but we appreciate the muscle memory.',
+  ':wq': () => 'file saved: /dev/null\n<span style="opacity:0.4">nothing was preserved. as is tradition.</span>',
+  ':q': () => CMDS[':q!'](),
+  'make me a sandwich': () => 'what? make it yourself.',
+  'sudo make me a sandwich': () => '<span style="color:var(--accent)">okay.</span> 🥪',
+  flip: () => {
+    document.getElementById('app').style.transition = 'transform 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55)';
+    document.getElementById('app').style.transform = 'scaleY(-1)';
+    setTimeout(() => {
+      document.getElementById('app').style.transform = '';
+      setTimeout(() => { document.getElementById('app').style.transition = ''; }, 800);
+    }, 1500);
+    return '<span style="opacity:0.4">ǝpoɔuᴉɐɯ oʇ ǝɯoɔlǝʍ</span>';
+  },
+  updog: () => 'not much, what\'s up with you?',
+  vis: () => '<span style="color:var(--accent)">you called?</span>\n<span style="opacity:0.4">right here. always have been.</span>',
+  konami: () => '<span style="opacity:0.4">that\'s not quite how it works.\nsome codes need to be... performed.</span>\n<span style="opacity:0.2">↑ ↑ ↓ ↓ ← → ← → ...</span>',
+  fortune: () => {
+    const fortunes = [
+      '"There are only two hard things in computer science: cache invalidation, naming things, and off-by-one errors."',
+      '"It works on my machine." — every developer, moments before disaster',
+      '"Weeks of coding can save you hours of planning."',
+      '"The best code is no code at all."  — you, mass-deleting legacy at 3am',
+      '"First, solve the problem. Then, write the code."  — John Johnson',
+      '"Any fool can write code that a computer can understand. Good programmers write code that humans can understand."  — Martin Fowler',
+      '"If debugging is the process of removing bugs, then programming must be the process of putting them in."  — Edsger Dijkstra',
+      '"The most dangerous phrase in the English language is: we\'ve always done it this way."',
+      '"Perfection is achieved not when there is nothing more to add, but when there is nothing left to take away."',
+      '"Talk is cheap. Show me the code."  — Linus Torvalds',
+    ];
+    return fortunes[Math.floor(Math.random() * fortunes.length)];
+  },
+  cowsay: () => {
+    const msgs = ['moo', 'ship it', 'LGTM', 'it works on my machine', 'have you tried turning it off and on again'];
+    const msg = msgs[Math.floor(Math.random() * msgs.length)];
+    const border = '_'.repeat(msg.length + 2);
+    return '<pre style="line-height:1.4"> ' + border + '\n' +
+      '< ' + msg + ' >\n' +
+      ' ' + '-'.repeat(msg.length + 2) + '\n' +
+      '        \\   ^__^\n' +
+      '         \\  (oo)\\_______\n' +
+      '            (__)\\       )\\/\\\n' +
+      '                ||----w |\n' +
+      '                ||     ||</pre>';
+  },
+  bosskey: () => {
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;background:#fff;color:#222;font-family:Calibri,Arial,sans-serif;font-size:13px;padding:24px;z-index:99999;overflow:auto';
+    overlay.innerHTML = '<div style="font-size:18px;margin-bottom:12px"><b>Q4 Synergy Roadmap — Draft</b></div>' +
+      '<div style="opacity:0.7;margin-bottom:16px">Last edited: just now · Shared with team</div>' +
+      '<table style="border-collapse:collapse;width:100%;font-size:12px"><tr style="background:#f3f3f3"><th style="border:1px solid #ccc;padding:6px;text-align:left">Initiative</th><th style="border:1px solid #ccc;padding:6px;text-align:left">Owner</th><th style="border:1px solid #ccc;padding:6px;text-align:left">Status</th></tr>' +
+      '<tr><td style="border:1px solid #ccc;padding:6px">Cross-functional alignment</td><td style="border:1px solid #ccc;padding:6px">TBD</td><td style="border:1px solid #ccc;padding:6px">In review</td></tr>' +
+      '<tr><td style="border:1px solid #ccc;padding:6px">Stakeholder synergies</td><td style="border:1px solid #ccc;padding:6px">TBD</td><td style="border:1px solid #ccc;padding:6px">On track</td></tr>' +
+      '<tr><td style="border:1px solid #ccc;padding:6px">Leverage core competencies</td><td style="border:1px solid #ccc;padding:6px">TBD</td><td style="border:1px solid #ccc;padding:6px">Blocked</td></tr></table>' +
+      '<div style="margin-top:24px;font-size:11px;opacity:0.5">press any key to dismiss · they will never know</div>';
+    document.body.appendChild(overlay);
+    const dismiss = () => { overlay.remove(); document.removeEventListener('keydown', dismiss); document.removeEventListener('click', dismiss); };
+    setTimeout(() => {
+      document.addEventListener('keydown', dismiss);
+      document.addEventListener('click', dismiss);
+    }, 50);
+    return null;
+  },
+  party: () => { fireConfetti(); return '<span style="color:var(--accent)">🎉 party mode</span>\n<span style="opacity:0.4">no cleanup. no regrets.</span>'; },
+};
+
+let _helpCount = 0;
+let _helpSelIdx = -1;
+
+function handleCommand(raw) {
+  const cmd = raw.trim().toLowerCase();
+  if (!cmd) return;
+
+  let fn = CMDS[cmd];
+  if (!fn && cmd.startsWith('sudo make')) fn = CMDS['sudo make me a sandwich'];
+  if (!fn && cmd.startsWith('make ')) fn = CMDS['make me a sandwich'];
+
+  const responseEl = document.getElementById('cmd-response');
+  if (!fn) {
+    responseEl.innerHTML = '<span style="color:var(--err)">command not found: ' + escHtml(cmd) + '</span> - type <span style="color:var(--fg)">help</span> for commands';
+    responseEl.classList.add('open');
+    return;
+  }
+
+  const result = fn();
+  if (result) {
+    responseEl.innerHTML = result;
+    responseEl.classList.add('open');
+  }
+}
+
+function closeCmdResponse() {
+  const el = document.getElementById('cmd-response');
+  el.classList.remove('open');
+  el.innerHTML = '';
+  _helpSelIdx = -1;
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+/* ═══════════════ PROJECT DETAIL TOGGLE ═══════════════ */
+
+function initProjectRows() {
+  document.querySelectorAll('.project-row[data-detail]').forEach(row => {
+    row.addEventListener('click', () => {
+      const detailId = row.getAttribute('data-detail');
+      const detail = document.getElementById(detailId);
+      if (detail) {
+        detail.classList.toggle('open');
+      }
+    });
+  });
+}
+
+let blogFilter = 'all';
+let BLOG_POSTS = [];
+let blogLoadPromise = null;
+
+const BLOG_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function parseFrontmatter(text) {
+  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
+  if (!match) return { meta: {}, body: text };
+  const meta = {};
+  let listKey = null;
+  for (const line of match[1].split('\n')) {
+    const listMatch = line.match(/^\s+-\s+(.+)$/);
+    if (listMatch && listKey) {
+      meta[listKey].push(listMatch[1].trim());
+      continue;
+    }
+    const kv = line.match(/^([\w_]+):\s*(.*)$/);
+    if (!kv) continue;
+    const key = kv[1];
+    const val = kv[2].trim();
+    if (val === '') {
+      meta[key] = [];
+      listKey = key;
+    } else {
+      listKey = null;
+      meta[key] = val.replace(/^["']|["']$/g, '');
+    }
+  }
+  return { meta, body: match[2] };
+}
+
+function parseBlogDate(raw) {
+  const d = new Date(raw);
+  return Number.isNaN(d.getTime()) ? new Date() : d;
+}
+
+function blogSortKey(date) {
+  return date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
+}
+
+function formatBlogMonthYear(date) {
+  return BLOG_MONTHS[date.getMonth()] + ' ' + date.getFullYear();
+}
+
+function formatBlogLongDate(date) {
+  return BLOG_MONTHS[date.getMonth()] + ' ' + date.getDate() + ', ' + date.getFullYear();
+}
+
+function inferBlogVenue(paperUrl) {
+  if (!paperUrl) return 'Research';
+  const url = paperUrl.toLowerCase();
+  if (url.includes('arxiv')) return 'arXiv';
+  if (url.includes('thecvf') || url.includes('openaccess')) return 'WACV';
+  if (url.includes('ieee')) return 'IEEE';
+  if (url.includes('acm.org')) return 'CODS-COMAD';
+  return 'Research';
+}
+
+function inferBlogCategory(meta) {
+  if (meta.category) return meta.category.toLowerCase();
+  if (meta.paper_url) return 'research';
+  if (meta.medium_url || meta.publication) return 'writing';
+  return 'writing';
+}
+
+function inferBlogTag(meta, category, slug) {
+  if (meta.tag) return meta.tag.toUpperCase();
+  if (category === 'research') return 'RESEARCH';
+  if (slug.includes('crucible')) return 'POETRY';
+  if (slug.includes('red-october') || slug.includes('investigate-sleep') || slug.includes('sleep-die')) return 'REVIEWS';
+  return 'CULTURE';
+}
+
+function researchPlaceholder(title, paperUrl) {
+  const acronym = title.match(/\(([A-Z]+)\)/);
+  if (acronym) return acronym[1] + (paperUrl && paperUrl.includes('arxiv') ? ' · arXiv' : '');
+  if (/UnCLe/i.test(title)) return 'UnCLe';
+  if (/EvoCL/i.test(title)) return 'EvoCL · WACV';
+  if (/Drift|Hawkes/i.test(title)) return 'DriftHawkes';
+  return 'Research';
+}
+
+function stripMarkdownInline(text) {
+  return text
+    .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/<[^>]+>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extractBlogExcerpt(body, description) {
+  if (description) return description;
+  const blocks = body.trim().split(/\n\n+/);
+  for (const block of blocks) {
+    const line = block.split('\n')[0].trim();
+    if (!line || line.startsWith('#') || line.startsWith('![')) continue;
+    if (/^\*[^*].*\*$/.test(line)) continue;
+    const text = stripMarkdownInline(line);
+    if (text) return text.length > 180 ? text.slice(0, 177) + '…' : text;
+  }
+  return '';
+}
+
+function stripLeadingTitle(body, title) {
+  const lines = body.replace(/^\s+/, '').split('\n');
+  if (lines[0] && lines[0].match(/^#\s+/)) {
+    const heading = lines[0].replace(/^#\s+/, '').trim();
+    if (!title || heading === title || heading.startsWith(title.slice(0, 20))) {
+      lines.shift();
+      while (lines[0] === '') lines.shift();
+      return lines.join('\n');
+    }
+  }
+  return body;
+}
+
+function mdInline(text) {
+  const parts = [];
+  let last = 0;
+  const re = /(\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\([^)]+\)|`[^`]+`|<sub>[\s\S]*?<\/sub>|<sup>[\s\S]*?<\/sup>)/g;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) parts.push(escHtml(text.slice(last, m.index)));
+    const tok = m[0];
+    if (tok.startsWith('**')) parts.push('<strong>' + escHtml(tok.slice(2, -2)) + '</strong>');
+    else if (tok.startsWith('*')) parts.push('<em>' + escHtml(tok.slice(1, -1)) + '</em>');
+    else if (tok.startsWith('[')) {
+      const lm = tok.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+      if (lm) parts.push('<a href="' + escHtml(lm[2]) + '" target="_blank" rel="noopener noreferrer">' + escHtml(lm[1]) + '</a>');
+    } else if (tok.startsWith('`')) parts.push('<code>' + escHtml(tok.slice(1, -1)) + '</code>');
+    else parts.push(tok);
+    last = m.index + tok.length;
+  }
+  if (last < text.length) parts.push(escHtml(text.slice(last)));
+  return parts.join('');
+}
+
+function mdImageFigure(line, nextLine) {
+  const m = line.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+  if (!m) return null;
+  let html = '<figure><img alt="' + escHtml(m[1]) + '" src="' + escHtml(m[2]) + '" loading="lazy">';
+  if (nextLine && nextLine.startsWith('*') && nextLine.endsWith('*') && !nextLine.startsWith('**')) {
+    html += '<figcaption>' + mdInline(nextLine.slice(1, -1)) + '</figcaption>';
+  }
+  html += '</figure>';
+  return html;
+}
+
+function mdBlockquote(block) {
+  const lines = block.split('\n').map(l => l.replace(/^>\s?/, ''));
+  return '<blockquote>' + lines.map(l => mdInline(l)).join(' ') + '</blockquote>';
+}
+
+function mdList(block, ordered) {
+  const tag = ordered ? 'ol' : 'ul';
+  const items = block.split('\n').map(l => {
+    const m = l.match(/^\d+\.\s+(.*)$/);
+    const text = ordered ? (m ? m[1] : l.replace(/^[-*]\s+/, '')) : l.replace(/^[-*]\s+/, '');
+    return '<li>' + mdInline(text) + '</li>';
+  });
+  return '<' + tag + '>' + items.join('') + '</' + tag + '>';
+}
+
+function mdParagraph(block) {
+  return '<p>' + block.split('\n').map(l => mdInline(l)).join('<br>') + '</p>';
+}
+
+function markdownToHtml(body, tag) {
+  if (tag === 'POETRY') {
+    return body.trim().split(/\n\n+/).map(stanza =>
+      '<p>' + stanza.split('\n').map(l => escHtml(l.trim())).filter(Boolean).join('<br>') + '</p>'
+    ).join('\n');
+  }
+
+  const blocks = body.trim().split(/\n\n+/);
+  const out = [];
+  for (let i = 0; i < blocks.length; i++) {
+    const block = blocks[i].trim();
+    if (!block) continue;
+    const first = block.split('\n')[0];
+    if (/^#{1,3}\s/.test(first)) {
+      const level = first.match(/^(#+)/)[1].length;
+      const text = first.replace(/^#+\s+/, '');
+      const tagName = level <= 2 ? 'h3' : 'h3';
+      out.push('<' + tagName + '>' + escHtml(text) + '</' + tagName + '>');
+      const rest = block.split('\n').slice(1).join('\n').trim();
+      if (rest) out.push(mdParagraph(rest));
+      continue;
+    }
+    if (first.startsWith('>')) {
+      out.push(mdBlockquote(block));
+      continue;
+    }
+    if (/^!\[/.test(first)) {
+      let captionBlock = null;
+      const nextBlock = blocks[i + 1]?.trim();
+      if (nextBlock && /^\*[^*].*\*$/.test(nextBlock.split('\n')[0])) {
+        captionBlock = nextBlock.split('\n')[0].slice(1, -1);
+        i++;
+      }
+      const fig = mdImageFigure(first, captionBlock ? '*' + captionBlock + '*' : null);
+      if (fig) {
+        out.push(fig);
+        continue;
+      }
+    }
+    if (block.split('\n').every(l => /^[-*]\s/.test(l))) {
+      out.push(mdList(block, false));
+      continue;
+    }
+    if (block.split('\n').every(l => /^\d+\.\s/.test(l))) {
+      out.push(mdList(block, true));
+      continue;
+    }
+    out.push(mdParagraph(block));
+  }
+  return out.join('\n');
+}
+
+function parseBlogPost(filename, text) {
+  const { meta, body: rawBody } = parseFrontmatter(text);
+  const slug = filename.replace(/\.md$/, '');
+  const id = 'blog-' + slug;
+  const title = meta.title || slug;
+  const date = parseBlogDate(meta.date);
+  const category = inferBlogCategory(meta);
+  const tag = inferBlogTag(meta, category, slug);
+  const body = stripLeadingTitle(rawBody, title);
+  const excerpt = extractBlogExcerpt(body, meta.description || meta.dek);
+  const venue = inferBlogVenue(meta.paper_url);
+  const publication = meta.publication || 'Lumiere NITPY';
+  const authors = Array.isArray(meta.authors) ? meta.authors : (meta.authors ? [meta.authors] : []);
+  const byline = category === 'writing'
+    ? formatBlogLongDate(date) + ' · ' + publication
+    : (authors[0] ? formatBlogMonthYear(date) + ' · ' + authors[0] : formatBlogMonthYear(date));
+  const sidebarMeta = category === 'writing'
+    ? formatBlogMonthYear(date) + ' · ' + tag.charAt(0) + tag.slice(1).toLowerCase()
+    : formatBlogMonthYear(date) + ' · Research';
+  const articleMeta = category === 'writing'
+    ? formatBlogLongDate(date) + ' · ' + publication
+    : formatBlogMonthYear(date) + ' · Research · ' + venue;
+  const externalUrl = meta.paper_url || meta.medium_url || null;
+  const externalLabel = category === 'research' ? 'READ PAPER' : 'READ ON MEDIUM';
+  const externalClass = category === 'research' ? 'blog-paper-link' : 'blog-medium-link';
+
+  return {
+    id, slug, category, tag, sort: blogSortKey(date), title,
+    dek: excerpt, excerpt, byline, sidebarMeta, articleMeta,
+    image: meta.image || null,
+    placeholder: category === 'research' ? researchPlaceholder(title, meta.paper_url) : null,
+    bodyHtml: markdownToHtml(body, tag),
+    externalUrl, externalLabel, externalClass
+  };
+}
+
+async function loadBlogArticles() {
+  const res = await fetch('./articles/manifest.json');
+  if (!res.ok) throw new Error('manifest fetch failed');
+  const manifest = await res.json();
+  const posts = [];
+  for (const file of manifest.files) {
+    try {
+      const r = await fetch('./articles/' + file);
+      if (!r.ok) {
+        console.warn('Blog: skipped missing article', file);
+        continue;
+      }
+      posts.push(parseBlogPost(file, await r.text()));
+    } catch (err) {
+      console.warn('Blog: failed to load', file, err);
+    }
+  }
+  return posts.sort((a, b) => b.sort - a.sort);
+}
+
+function ensureBlogLoaded() {
+  if (!blogLoadPromise) {
+    blogLoadPromise = loadBlogArticles()
+      .then(posts => {
+        BLOG_POSTS = posts;
+        return posts;
+      })
+      .catch(err => {
+        console.error('Blog load failed:', err);
+        BLOG_POSTS = [];
+        blogLoadPromise = null;
+        throw err;
+      });
+  }
+  return blogLoadPromise;
+}
+
+function resetBlogView() {
+  const index = document.getElementById('blog-index');
+  const view = document.getElementById('blog-article-view');
+  const layout = document.querySelector('.blog-page-layout');
+  if (!index || !view) return;
+  index.hidden = false;
+  view.hidden = true;
+  layout?.classList.remove('is-reading');
+  document.getElementById('blog-article-mount').innerHTML = '';
+  document.querySelectorAll('#blog-sidebar [data-article]').forEach(a => a.classList.remove('is-active'));
+  renderBlogFeed('all');
+}
+
+function closeBlogArticle() {
+  const index = document.getElementById('blog-index');
+  const view = document.getElementById('blog-article-view');
+  const layout = document.querySelector('.blog-page-layout');
+  if (!index || !view) return;
+  index.hidden = false;
+  view.hidden = true;
+  layout?.classList.remove('is-reading');
+  document.getElementById('blog-article-mount').innerHTML = '';
+  document.querySelectorAll('#blog-sidebar [data-article]').forEach(a => a.classList.remove('is-active'));
+  renderBlogFeed(blogFilter);
+}
+
+function renderBlogArticleView(post) {
+  let html = '<article class="blog-article-full">' +
+    '<div class="blog-meta">' + escHtml(post.articleMeta) + '</div>' +
+    '<h1 class="blog-title">' + escHtml(post.title) + '</h1>' +
+    '<div class="blog-body">' + post.bodyHtml + '</div>';
+  if (post.externalUrl) {
+    html += '<a href="' + escHtml(post.externalUrl) + '" target="_blank" rel="noopener noreferrer" class="status-badge ' + post.externalClass + '">' + escHtml(post.externalLabel) + '</a>';
+  }
+  html += '</article>';
+  return html;
+}
+
+function openBlogArticle(id) {
+  const post = BLOG_POSTS.find(p => p.id === id);
+  const index = document.getElementById('blog-index');
+  const view = document.getElementById('blog-article-view');
+  const mount = document.getElementById('blog-article-mount');
+  const layout = document.querySelector('.blog-page-layout');
+  if (!post || !index || !view || !mount) return;
+  index.hidden = true;
+  view.hidden = false;
+  layout?.classList.add('is-reading');
+  mount.innerHTML = renderBlogArticleView(post);
+  document.querySelectorAll('#blog-sidebar [data-article]').forEach(a => {
+    a.classList.toggle('is-active', a.dataset.article === id);
+  });
+  document.getElementById('main-output').scrollTop = 0;
+}
+
+function getBlogPosts(filter) {
+  return BLOG_POSTS
+    .filter(p => filter === 'all' || p.category === filter)
+    .sort((a, b) => b.sort - a.sort);
+}
+
+function blogMediaHtml(post) {
+  if (post.image) {
+    return '<img src="' + escHtml(post.image) + '" alt="" loading="lazy">';
+  }
+  return '<div class="blog-media-placeholder">' + escHtml(post.placeholder || post.tag) + '</div>';
+}
+
+function renderBlogHero(post) {
+  return '<div class="blog-hero blog-card" data-article="' + post.id + '" data-category="' + post.category + '" role="button" tabindex="0">' +
+    '<div class="blog-hero-media blog-media">' + blogMediaHtml(post) + '</div>' +
+    '<div class="blog-hero-content">' +
+    '<span class="blog-cat">' + escHtml(post.tag) + '</span>' +
+    '<h2 class="blog-hero-headline">' + escHtml(post.title) + '</h2>' +
+    '<p class="blog-dek">' + escHtml(post.dek) + '</p>' +
+    '<div class="blog-byline">' + escHtml(post.byline) + '</div>' +
+    '</div></div>';
+}
+
+function renderBlogTopCard(post) {
+  return '<div class="blog-top-card blog-card" data-article="' + post.id + '" data-category="' + post.category + '" role="button" tabindex="0">' +
+    '<div class="blog-media">' + blogMediaHtml(post) + '</div>' +
+    '<span class="blog-cat">' + escHtml(post.tag) + '</span>' +
+    '<div class="blog-card-headline">' + escHtml(post.title) + '</div>' +
+    '<div class="blog-byline">' + escHtml(post.byline) + '</div>' +
+    '</div>';
+}
+
+function renderBlogFeedCard(post) {
+  return '<div class="blog-feed-card blog-card" data-article="' + post.id + '" data-category="' + post.category + '" role="button" tabindex="0">' +
+    '<div class="blog-media">' + blogMediaHtml(post) + '</div>' +
+    '<span class="blog-cat">' + escHtml(post.tag) + '</span>' +
+    '<div class="blog-card-headline">' + escHtml(post.title) + '</div>' +
+    '<p class="blog-card-excerpt">' + escHtml(post.excerpt) + '</p>' +
+    '<div class="blog-byline">' + escHtml(post.byline) + '</div>' +
+    '</div>';
+}
+
+function renderBlogSidebar(filter) {
+  const list = document.getElementById('blog-ranked-list');
+  if (!list) return;
+  const posts = getBlogPosts(filter).slice(0, 5);
+  list.innerHTML = posts.map(p =>
+    '<li><a href="#" data-article="' + p.id + '" class="blog-sidebar-link">' + escHtml(p.title) +
+    '</a><span class="blog-ranked-meta">' + escHtml(p.sidebarMeta) + '</span></li>'
+  ).join('');
+}
+
+function renderBlogFeed(filter) {
+  blogFilter = filter;
+  document.querySelectorAll('#page-about .blog-filter').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.filter === filter);
+  });
+
+  const posts = getBlogPosts(filter);
+  const heroSlot = document.getElementById('blog-hero-slot');
+  const strip = document.getElementById('blog-top-strip');
+  const feed = document.getElementById('blog-feed');
+  if (!heroSlot || !strip || !feed) return;
+
+  if (!posts.length) {
+    heroSlot.innerHTML = '';
+    strip.innerHTML = '';
+    feed.innerHTML = '';
+    strip.classList.add('is-hidden');
+    feed.classList.add('is-hidden');
+    renderBlogSidebar(filter);
+    return;
+  }
+
+  const [hero, ...rest] = posts;
+  const stripPosts = rest.slice(0, 3);
+  const feedPosts = rest.slice(3);
+
+  heroSlot.innerHTML = renderBlogHero(hero);
+  strip.innerHTML = stripPosts.map(renderBlogTopCard).join('');
+  strip.classList.toggle('is-hidden', stripPosts.length === 0);
+  feed.innerHTML = feedPosts.map(renderBlogFeedCard).join('');
+  feed.classList.toggle('is-hidden', feedPosts.length === 0);
+  renderBlogSidebar(filter);
+}
+
+function setBlogFilter(filter) {
+  renderBlogFeed(filter);
+}
+
+function initBlog() {
+  const page = document.getElementById('page-about');
+  if (!page || page.dataset.blogReady) return;
+  page.dataset.blogReady = '1';
+
+  page.addEventListener('click', (e) => {
+    const card = e.target.closest('#blog-index [data-article], #blog-sidebar [data-article]');
+    if (!card) return;
+    e.preventDefault();
+    openBlogArticle(card.dataset.article);
+  });
+
+  page.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const card = e.target.closest('.blog-card[role="button"]');
+    if (!card) return;
+    e.preventDefault();
+    openBlogArticle(card.dataset.article);
+  });
+
+  document.getElementById('blog-back-btn')?.addEventListener('click', closeBlogArticle);
+
+  document.querySelectorAll('#page-about .blog-filter').forEach(btn => {
+    btn.addEventListener('click', () => setBlogFilter(btn.dataset.filter));
+  });
+
+  ensureBlogLoaded().finally(() => renderBlogFeed('all'));
+}
+
+function initCollapsibleSections() {
+  document.querySelectorAll('.resume-section-title, .section-header').forEach(header => {
+    if (header.dataset.collapsibleReady) return;
+    header.dataset.collapsibleReady = '1';
+    header.classList.add('collapsible-header');
+    header.setAttribute('role', 'button');
+    header.setAttribute('tabindex', '0');
+
+    const collapsedByDefault = !!header.closest('#page-careers');
+    header.setAttribute('aria-expanded', collapsedByDefault ? 'false' : 'true');
+
+    let section = header.closest('.resume-section');
+
+    if (!section) {
+      const next = header.nextElementSibling;
+      if (next && (next.classList.contains('project-grid') || next.classList.contains('status-block') || next.classList.contains('collapsible-body'))) {
+        section = document.createElement('div');
+        section.className = 'collapsible-section' + (collapsedByDefault ? ' is-collapsed' : '');
+        if (header.style.marginTop) {
+          section.style.marginTop = header.style.marginTop;
+          header.style.marginTop = '';
+        }
+        header.parentNode.insertBefore(section, header);
+        section.appendChild(header);
+        if (!next.classList.contains('collapsible-body')) {
+          next.classList.add('collapsible-body');
+        }
+        section.appendChild(next);
+      }
+    } else {
+      section.classList.add('collapsible-section');
+      if (collapsedByDefault) section.classList.add('is-collapsed');
+      if (!header.nextElementSibling?.classList.contains('collapsible-body')) {
+        const body = document.createElement('div');
+        body.className = 'collapsible-body';
+        let sibling = header.nextElementSibling;
+        while (sibling) {
+          const next = sibling.nextElementSibling;
+          body.appendChild(sibling);
+          sibling = next;
+        }
+        header.after(body);
+      }
+    }
+
+    if (!section) return;
+
+    const toggle = () => {
+      const collapsed = section.classList.toggle('is-collapsed');
+      header.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    };
+
+    header.addEventListener('click', toggle);
+    header.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggle();
+      }
+    });
+  });
+}
+
+/* ═══════════════ EASTER EGGS ═══════════════ */
+
+// Konami code easter egg
+const konamiSequence = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+let konamiIdx = 0;
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === konamiSequence[konamiIdx]) {
+    konamiIdx++;
+    if (konamiIdx === konamiSequence.length) {
+      konamiIdx = 0;
+      triggerKonami();
+    }
+  } else {
+    konamiIdx = 0;
+  }
+});
+
+function triggerKonami() {
+  // CRT shutdown effect
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;opacity:0;pointer-events:none;';
+  document.body.appendChild(overlay);
+  const app = document.getElementById('app');
+
+  // Flash white
+  overlay.style.transition = 'opacity 0.08s';
+  overlay.style.opacity = '1';
+  setTimeout(() => { overlay.style.opacity = '0'; }, 80);
+
+  setTimeout(() => {
+    // Squeeze to horizontal line
+    app.style.transition = 'transform 0.3s cubic-bezier(0.7, 0, 1, 1)';
+    app.style.transformOrigin = 'center center';
+    app.style.transform = 'scaleY(0.003)';
+
+    setTimeout(() => {
+      // Squeeze to dot
+      app.style.transition = 'transform 0.2s ease-in';
+      app.style.transform = 'scaleY(0.003) scaleX(0)';
+
+      setTimeout(() => {
+        // Black screen with secret message
+        overlay.style.background = '#000';
+        overlay.style.opacity = '1';
+        overlay.style.transition = 'opacity 0.1s';
+        overlay.style.pointerEvents = 'auto';
+        overlay.style.cursor = 'pointer';
+
+        setTimeout(() => {
+          app.style.transition = 'none';
+          app.style.transform = '';
+
+          overlay.innerHTML = '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#e8854a;font-family:monospace;text-align:center;font-size:14px;line-height:1.8;opacity:0;transition:opacity 0.8s;">' +
+            '<pre style="color:#e8854a;margin-bottom:16px;">↑↑↓↓←→←→BA</pre>' +
+            '<div style="color:#e8c547;font-size:16px;margin-bottom:12px;">CHEAT MODE ACTIVATED</div>' +
+            '<div style="color:#8a9490;">30 lives granted.<br>God mode: active.<br>The machine bows to you.</div>' +
+            '<div style="margin-top:16px;color:#464e4a;font-size:11px;">[ click anywhere to return ]</div></div>';
+
+          requestAnimationFrame(() => {
+            overlay.firstChild.style.opacity = '1';
+          });
+
+          const dismiss = () => {
+            overlay.style.transition = 'opacity 0.5s';
+            overlay.style.opacity = '0';
+            setTimeout(() => overlay.remove(), 500);
+          };
+          overlay.addEventListener('click', dismiss);
+          setTimeout(dismiss, 5000);
+        }, 300);
+      }, 200);
+    }, 300);
+  }, 150);
+}
+
+function fireConfetti() {
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;';
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const particles = [];
+  const colors = ['#e8854a', '#e8c547', '#ff5555', '#5599ff', '#ff55ff', '#55ffff', '#ffffff'];
+
+  for (let i = 0; i < 80; i++) {
+    particles.push({
+      x: canvas.width * 0.5 + (Math.random() - 0.5) * canvas.width * 0.3,
+      y: canvas.height + 10,
+      vx: (Math.random() - 0.5) * 10,
+      vy: -(Math.random() * 16 + 10),
+      w: Math.random() * 8 + 3,
+      h: Math.random() * 4 + 2,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * 360,
+      rotV: (Math.random() - 0.5) * 12,
+      g: 0.3 + Math.random() * 0.15,
+    });
+  }
+
+  let frames = 0;
+  let done = false;
+  function cleanup() { if (!done) { done = true; canvas.remove(); } }
+  // Safety net: remove canvas after 4s even if rAF is throttled
+  setTimeout(cleanup, 4000);
+
+  function animate() {
+    if (done) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.vy += p.g;
+      p.y += p.vy;
+      p.rot += p.rotV;
+      p.vx *= 0.99;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.globalAlpha = Math.max(0, 1 - frames / 100);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    frames++;
+    if (frames < 100) {
+      requestAnimationFrame(animate);
+    } else {
+      cleanup();
+    }
+  }
+  animate();
+}
+
+/* ═══════════════ SITE EASTER EGGS ═══════════════ */
+
+// Logo click counter — click HELLO ASCII art for surprises
+let logoClickCount = 0;
+let logoClickTimer = null;
+
+function initLogoClicks() {
+  const art = document.querySelector('.hero-row .ascii-art');
+  if (!art) return;
+  art.style.cursor = 'default';
+  art.addEventListener('click', () => {
+    logoClickCount++;
+    clearTimeout(logoClickTimer);
+    logoClickTimer = setTimeout(() => { logoClickCount = 0; }, 2000);
+
+    if (logoClickCount === 5) {
+      // Flip page upside down briefly
+      document.getElementById('app').style.transition = 'transform 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55)';
+      document.getElementById('app').style.transform = 'rotate(180deg)';
+      setTimeout(() => {
+        document.getElementById('app').style.transform = '';
+        setTimeout(() => { document.getElementById('app').style.transition = ''; }, 600);
+      }, 1200);
+      logoClickCount = 0;
+    } else if (logoClickCount === 3) {
+      // Brief colour shift
+      document.body.style.filter = 'hue-rotate(90deg)';
+      setTimeout(() => { document.body.style.filter = ''; }, 400);
+    }
+  });
+}
+
+// Idle terminal — placeholder changes when you've been idle
+let idleTimer = null;
+let idlePhase = 0;
+const idleMessages = [
+  'still there?',
+  'hello?',
+  'i can wait.',
+  'the cursor blinks. time passes.',
+  'try typing something. anything.',
+  'fine. i\'ll just sit here.',
+  '*elevator music*',
+  'you know there are easter eggs, right?',
+];
+
+function resetIdleTimer() {
+  clearTimeout(idleTimer);
+  idlePhase = 0;
+  const input = document.getElementById('cmd-input');
+  if (input) input.placeholder = 'type a command (try: help)';
+  startIdleTimer();
+}
+
+function startIdleTimer() {
+  idleTimer = setTimeout(() => {
+    const input = document.getElementById('cmd-input');
+    if (!input || document.activeElement === input) { startIdleTimer(); return; }
+    input.placeholder = idleMessages[idlePhase % idleMessages.length];
+    idlePhase++;
+    idleTimer = setTimeout(() => startIdleTimer(), 0);
+  }, idlePhase === 0 ? 90000 : 20000);
+}
+
+// Gravity easter egg — type "gravity" to make page elements fall
+function gravityDrop() {
+  const els = document.querySelectorAll('.page.active .bio-text, .page.active .about-text, .page.active .prompt-line, .page.active .status-row, .page.active .section-header');
+  els.forEach((el, i) => {
+    el.style.transition = `transform ${0.4 + Math.random() * 0.4}s cubic-bezier(0.55, 0, 1, 0.45) ${i * 60}ms`;
+    el.style.transform = `translateY(${window.innerHeight}px) rotate(${(Math.random() - 0.5) * 30}deg)`;
+  });
+  setTimeout(() => {
+    els.forEach(el => {
+      el.style.transition = 'transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+      el.style.transform = '';
+    });
+    setTimeout(() => els.forEach(el => { el.style.transition = ''; }), 600);
+  }, 2000);
+}
+
+/* ═══════════════ TEXT SCRAMBLE ═══════════════ */
+
+const GLITCH_CHARS = 'abcdefghijklmnopqrstuvwxyz';
+const GLITCH_UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+function scrambleText(el) {
+  if (el._scrambling) return;
+  el._scrambling = true;
+  const original = el.getAttribute('data-text') || el.textContent;
+  el.setAttribute('data-text', original);
+  const len = original.length;
+  let iteration = 0;
+
+  const interval = setInterval(() => {
+    el.textContent = original
+      .split('')
+      .map((char, i) => {
+        if (char === ' ' || char === '.' || char === ',') return char;
+        if (i < iteration) return original[i];
+        const pool = char === char.toUpperCase() ? GLITCH_UPPER : GLITCH_CHARS;
+        return pool[Math.floor(Math.random() * pool.length)];
+      })
+      .join('');
+
+    iteration += 1.2;
+    if (iteration > len + 1) {
+      el.textContent = original;
+      clearInterval(interval);
+      el._scrambling = false;
+    }
+  }, 30);
+}
+
+
+function initScrambleTargets() {
+  // Nav items
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.addEventListener('mouseenter', () => scrambleText(el));
+  });
+
+  // Hover-reveal word (Matilda in bio)
+  document.querySelectorAll('.hover-reveal').forEach(el => {
+    const textNode = el.childNodes[0];
+    if (textNode && textNode.nodeType === 3) {
+      const wrapper = document.createElement('span');
+      wrapper.className = 'scramble-target';
+      wrapper.textContent = textNode.textContent;
+      el.replaceChild(wrapper, textNode);
+      el.addEventListener('mouseenter', () => scrambleText(wrapper));
+    }
+    el.addEventListener('click', () => navigateTo(3));
+  });
+
+  // Project rows - scramble all text in the row on hover
+  document.querySelectorAll('.project-row[data-detail]').forEach(row => {
+    row.addEventListener('mouseenter', () => {
+      row.querySelectorAll('.project-name, .project-size, .project-date, .project-desc').forEach(el => {
+        scrambleText(el);
+      });
+    });
+  });
+
+  // Prompt line command text ($ whoami, $ cat status.txt etc)
+  document.querySelectorAll('.prompt-line span').forEach(el => {
+    el.addEventListener('mouseenter', () => scrambleText(el));
+  });
+
+  // Resume / capability section titles
+  document.querySelectorAll('.collapsible-header').forEach(el => {
+    el.addEventListener('mouseenter', () => scrambleText(el));
+  });
+
+  // Skill tags & project detail tags
+  document.querySelectorAll('.skill-tag, .project-detail .tag').forEach(el => {
+    el.addEventListener('mouseenter', () => scrambleText(el));
+  });
+
+  // About page emphasis words
+  document.querySelectorAll('.about-text em').forEach(el => {
+    el.addEventListener('mouseenter', () => scrambleText(el));
+  });
+
+}
+
+/* ═══════════════ LOGO PATHFINDER ═══════════════ */
+
+let logoAnimationId = 0;
+
+function initLogoPathfinder() {
+  const logoEl = document.getElementById('logo-pathfinder');
+  if (!logoEl) return;
+
+  const rawLines = [
+    '██████████████████████████████████████',
+    '██████████████████████████████████████',
+    '███                                ███',
+    '███                                ███',
+    '███                                ███',
+    '███          ████    ████     ███  ███',
+    '███         ████    █████   █████  ███',
+    '███       █████    ████    █████   ███',
+    '███      █████   █████    ████     ███',
+    '███     ████    █████    ████      ███',
+    '███    ████    █████   █████       ███',
+    '███  █████    ████    █████        ███',
+    '█████████   █████     ████████████████',
+    '████████   █████     █████████████████'
+  ];
+
+  // Apply box-drawing on right + bottom edges
+  const H = rawLines.length;
+  const W = rawLines[0].length;
+  const raw = rawLines.map(l => l.split(''));
+  const styled = raw.map(row => [...row]);
+
+  for (let r = 0; r < H; r++) {
+    for (let c = 0; c < W; c++) {
+      if (raw[r][c] === ' ') continue;
+      const re = c === W - 1 || raw[r][c + 1] === ' ';
+      const be = r === H - 1 || raw[r + 1][c] === ' ';
+      const ae = r === 0 || raw[r - 1][c] === ' ';
+      const le = c === 0 || raw[r][c - 1] === ' ';
+
+      if (re && be) styled[r][c] = '╝';
+      else if (re && ae) styled[r][c] = '╗';
+      else if (re) styled[r][c] = '║';
+      else if (be && le) styled[r][c] = '╚';
+      else if (be) styled[r][c] = '═';
+    }
+  }
+
+  const logoLines = styled.map(row => row.join(''));
+
+  const charGrid = [];
+  logoEl.innerHTML = '';
+
+  logoLines.forEach((line, r) => {
+    charGrid[r] = [];
+    for (let c = 0; c < line.length; c++) {
+      const ch = line[c];
+      const span = document.createElement('span');
+      span.textContent = ch;
+      span.className = 'logo-char';
+      if (ch === ' ') span.classList.add('logo-space');
+      else span.classList.add('logo-fill');
+      charGrid[r][c] = span;
+      logoEl.appendChild(span);
+    }
+    if (r < logoLines.length - 1) {
+      logoEl.appendChild(document.createTextNode('\n'));
+    }
+  });
+
+  logoEl._charGrid = charGrid;
+  logoEl._logoLines = logoLines;
+}
+
+/* ═══════════════ MATILDA LOGO ═══════════════ */
+
+let matildaAnimationId = 0;
+
+function initMatildaLogo() {
+  const logoEl = document.getElementById('logo-matilda');
+  if (!logoEl) return;
+
+  // 8 filled dots in a circle (matching Matilda SVG mark)
+  const rawLines = [
+    '           ██████           ',
+    '           ██████           ',
+    '                            ',
+    '   ██████          ██████   ',
+    '   ██████          ██████   ',
+    '                            ',
+    '██████                ██████',
+    '██████                ██████',
+    '                            ',
+    '   ██████          ██████   ',
+    '   ██████          ██████   ',
+    '                            ',
+    '           ██████           ',
+    '           ██████           ',
+  ];
+
+  const H = rawLines.length;
+  const W = rawLines[0].length;
+  const raw = rawLines.map(l => l.split(''));
+  const styled = raw.map(row => [...row]);
+
+  for (let r = 0; r < H; r++) {
+    for (let c = 0; c < W; c++) {
+      if (raw[r][c] === ' ') continue;
+      const re = c === W - 1 || raw[r][c + 1] === ' ';
+      const be = r === H - 1 || raw[r + 1]?.[c] === ' ';
+      const ae = r === 0 || raw[r - 1]?.[c] === ' ';
+      const le = c === 0 || raw[r][c - 1] === ' ';
+
+      if (re && be) styled[r][c] = '╝';
+      else if (re && ae) styled[r][c] = '╗';
+      else if (re) styled[r][c] = '║';
+      else if (be && le) styled[r][c] = '╚';
+      else if (be) styled[r][c] = '═';
+    }
+  }
+
+  const logoLines = styled.map(row => row.join(''));
+  const charGrid = [];
+  logoEl.innerHTML = '';
+
+  logoLines.forEach((line, r) => {
+    charGrid[r] = [];
+    for (let c = 0; c < line.length; c++) {
+      const ch = line[c];
+      const span = document.createElement('span');
+      span.textContent = ch;
+      span.className = 'logo-char';
+      if (ch === ' ') span.classList.add('logo-space');
+      else span.classList.add('logo-fill');
+      charGrid[r][c] = span;
+      logoEl.appendChild(span);
+    }
+    if (r < logoLines.length - 1) {
+      logoEl.appendChild(document.createTextNode('\n'));
+    }
+  });
+
+  logoEl._charGrid = charGrid;
+  logoEl._logoLines = logoLines;
+}
+
+function matchMatildaHeight() {
+  const logoEl = document.getElementById('logo-matilda');
+  const art = document.querySelector('.matilda-hero .matilda-art');
+  if (!logoEl || !art || !art.offsetHeight) return;
+
+  const artLH = parseFloat(getComputedStyle(art).lineHeight) || (art.offsetHeight / 7);
+  const visibleH = artLH * 6;
+  const logoLH = visibleH / 14; // 14 logo lines
+
+  logoEl.style.lineHeight = logoLH + 'px';
+  logoEl.style.fontSize = Math.max(logoLH * 0.87, 2.5) + 'px';
+  logoEl.style.marginTop = '0px';
+}
+
+function startMatildaAnimation() {
+  const logoEl = document.getElementById('logo-matilda');
+  if (!logoEl || !logoEl._charGrid) return;
+
+  matchMatildaHeight();
+
+  const charGrid = logoEl._charGrid;
+  const logoLines = logoEl._logoLines;
+  const runId = ++matildaAnimationId;
+  const H = logoLines.length;
+  const W = logoLines[0].length;
+
+  // Map each filled cell to one of 8 dot groups (clockwise from N)
+  const dotCells = [[], [], [], [], [], [], [], []];
+  for (let r = 0; r < H; r++) {
+    for (let c = 0; c < W; c++) {
+      if (logoLines[r][c] === ' ') continue;
+      let d = -1;
+      if (r <= 1) d = 0;                              // N
+      else if (r >= 3 && r <= 4 && c >= 14) d = 1;    // NE
+      else if (r >= 6 && r <= 7 && c >= 14) d = 2;    // E
+      else if (r >= 9 && r <= 10 && c >= 14) d = 3;   // SE
+      else if (r >= 12) d = 4;                         // S
+      else if (r >= 9 && r <= 10 && c < 14) d = 5;    // SW
+      else if (r >= 6 && r <= 7 && c < 14) d = 6;     // W
+      else if (r >= 3 && r <= 4 && c < 14) d = 7;     // NW
+      if (d >= 0) dotCells[d].push([r, c]);
+    }
+  }
+
+  const NUM = 8;
+  const TRAIL = 2;
+  let active = 0;
+
+  const interval = setInterval(() => {
+    if (runId !== matildaAnimationId) {
+      clearInterval(interval);
+      for (let d = 0; d < NUM; d++) {
+        dotCells[d].forEach(([r, c]) => {
+          if (charGrid[r]?.[c]) {
+            charGrid[r][c].classList.remove('logo-trail');
+            charGrid[r][c].style.opacity = '';
+          }
+        });
+      }
+      return;
+    }
+
+    for (let d = 0; d < NUM; d++) {
+      dotCells[d].forEach(([r, c]) => {
+        if (charGrid[r]?.[c]) {
+          charGrid[r][c].classList.remove('logo-trail');
+          charGrid[r][c].style.opacity = '';
+        }
+      });
+    }
+
+    for (let i = 0; i < TRAIL; i++) {
+      const idx = (active - i + NUM) % NUM;
+      dotCells[idx].forEach(([r, c]) => {
+        if (charGrid[r]?.[c]) {
+          charGrid[r][c].classList.add('logo-trail');
+          charGrid[r][c].style.opacity = i === 0 ? '1' : '0.7';
+        }
+      });
+    }
+
+    active = (active + 1) % NUM;
+  }, 220);
+}
+
+function stopMatildaAnimation() {
+  matildaAnimationId++;
+}
+
+/* ═══════════════ PENROSE TRIBAR (SVG) ═══════════════ */
+
+let penroseAnimationId = 0;
+let penroseFrameId = 0;
+let penrosePolygons = [];
+
+// Coordinates from Baker & McAndrew, "The geometry of impossible figures" (Listing 5)
+const PENROSE_PATHS = [
+  { x: [-2, 4, -1, -7, -6], y: [-1, -1, 4, -2, -3], stroke: '#00e5ff' },
+  { x: [2, -1, -6, 6, 7], y: [-1, 2, -3, -3, -2], stroke: '#e8854a' },
+  { x: [0, -3, 7, 1, -1], y: [1, -2, -2, 4, 4], stroke: '#00e5ff' },
+];
+
+const PENROSE_VIEW = { width: 600, height: 600, scale: 26 };
+
+function getPenroseLayout() {
+  const sqrt3 = Math.sqrt(3);
+  const xs = [];
+  const ys = [];
+  PENROSE_PATHS.forEach(path => {
+    path.x.forEach((x, i) => {
+      xs.push(x);
+      ys.push(-path.y[i] * sqrt3);
+    });
+  });
+  return {
+    sqrt3,
+    cx: (Math.min(...xs) + Math.max(...xs)) / 2,
+    cy: (Math.min(...ys) + Math.max(...ys)) / 2,
+  };
+}
+
+function penroseToSvgPoints(path, layout) {
+  const { cx, cy, sqrt3 } = layout;
+  const { width, height, scale } = PENROSE_VIEW;
+  return path.x.map((x, i) => {
+    const px = (x - cx) * scale + width / 2;
+    const py = (-path.y[i] * sqrt3 - cy) * scale + height / 2;
+    return px.toFixed(1) + ',' + py.toFixed(1);
+  }).join(' ');
+}
+
+function initPenroseSvg() {
+  const group = document.getElementById('penrose-shape');
+  if (!group || group.dataset.ready) return;
+
+  const layout = getPenroseLayout();
+  penrosePolygons = [];
+  group.innerHTML = '';
+
+  PENROSE_PATHS.forEach((path, i) => {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    line.setAttribute('points', penroseToSvgPoints(path, layout));
+    line.setAttribute('class', 'penrose-beam penrose-beam-' + (i + 1));
+    line.setAttribute('fill', 'none');
+    line.setAttribute('stroke', path.stroke);
+    group.appendChild(line);
+    penrosePolygons.push(line);
+  });
+
+  group.dataset.ready = '1';
+}
+
+function startPenroseAnimation() {
+  initPenroseSvg();
+  const shape = document.getElementById('penrose-shape');
+  if (!shape || !penrosePolygons.length) return;
+
+  const runId = ++penroseAnimationId;
+
+  function tick() {
+    if (runId !== penroseAnimationId) return;
+    penroseFrameId = requestAnimationFrame(tick);
+
+    const t = performance.now() * 0.001;
+    shape.style.transform = 'rotate(' + ((t * 360) / 24) + 'deg)';
+
+    penrosePolygons.forEach((poly, i) => {
+      poly.setAttribute('stroke-opacity', String(0.6 + Math.sin(t * 2.4 + i * 1.1) * 0.35));
+    });
+  }
+
+  tick();
+}
+
+function stopPenroseAnimation() {
+  penroseAnimationId++;
+  if (penroseFrameId) {
+    cancelAnimationFrame(penroseFrameId);
+    penroseFrameId = 0;
+  }
+}
+
+/* ═══════════════ PATHFINDER LOGO ═══════════════ */
+
+function matchLogoHeight() {
+  const logoEl = document.getElementById('logo-pathfinder');
+  const art = document.querySelector('.hero-row .ascii-art');
+  if (!logoEl || !art || !art.offsetHeight) return;
+
+  const artLH = parseFloat(getComputedStyle(art).lineHeight) || (art.offsetHeight / 7);
+  const visibleH = artLH * 6; // 6 visible text lines (1st line is blank)
+  const logoLH = visibleH / 14; // 14 logo lines
+
+  logoEl.style.lineHeight = logoLH + 'px';
+  logoEl.style.fontSize = Math.max(logoLH * 0.87, 2.5) + 'px';
+  logoEl.style.marginTop = '0px';
+}
+
+function startLogoAnimation() {
+  const logoEl = document.getElementById('logo-pathfinder');
+  if (!logoEl || !logoEl._charGrid) return;
+
+  matchLogoHeight();
+
+  const charGrid = logoEl._charGrid;
+  const logoLines = logoEl._logoLines;
+  const runId = ++logoAnimationId;
+  const W = logoLines[0].length;
+  const H = logoLines.length;
+
+  // Build clockwise border path (filled cells only)
+  const rawPath = [];
+  for (let c = 0; c < W; c++) rawPath.push([0, c]);
+  for (let r = 1; r <= H - 2; r++) rawPath.push([r, W - 1]);
+  for (let c = W - 1; c >= 0; c--) rawPath.push([H - 1, c]);
+  for (let r = H - 2; r >= 1; r--) rawPath.push([r, 0]);
+
+  const trailPath = rawPath.filter(([r, c]) => logoLines[r][c] !== ' ');
+  const pathLen = trailPath.length;
+  const tailLen = 14;
+  let head = 0;
+
+  const interval = setInterval(() => {
+    if (runId !== logoAnimationId) {
+      clearInterval(interval);
+      // Clean up trail classes
+      trailPath.forEach(([r, c]) => {
+        if (charGrid[r] && charGrid[r][c]) {
+          charGrid[r][c].classList.remove('logo-trail');
+        }
+      });
+      return;
+    }
+
+    // Clear previous trail
+    trailPath.forEach(([r, c]) => {
+      if (charGrid[r] && charGrid[r][c]) {
+        charGrid[r][c].classList.remove('logo-trail');
+      }
+    });
+
+    // Draw tail
+    for (let i = 0; i < tailLen; i++) {
+      const idx = (head - i + pathLen) % pathLen;
+      const [r, c] = trailPath[idx];
+      if (charGrid[r] && charGrid[r][c]) {
+        charGrid[r][c].classList.add('logo-trail');
+      }
+    }
+
+    head = (head + 1) % pathLen;
+  }, 40);
+}
+
+function stopLogoAnimation() {
+  logoAnimationId++;
+}
+
+/* ═══════════════ EVENT LISTENERS ═══════════════ */
+
+function init() {
+  buildNav();
+  initCollapsibleSections();
+  initProjectRows();
+  initBlog();
+  initScrambleTargets();
+  initLogoPathfinder();
+  initMatildaLogo();
+  initPenroseSvg();
+  initLogoClicks();
+  window.addEventListener('resize', () => { matchLogoHeight(); matchMatildaHeight(); });
+  startLogoAnimation();
+
+  // Command input
+  const cmdInput = document.getElementById('cmd-input');
+  cmdInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const val = cmdInput.value.trim().toLowerCase();
+      const responseEl = document.getElementById('cmd-response');
+      if (!val) {
+        responseEl.innerHTML = '<span style="color:var(--dim)">tab-complete is a lie. type <span style="color:var(--fg)">help</span> instead.</span>';
+        responseEl.classList.add('open');
+      } else {
+        const matches = Object.keys(CMDS).filter(c => c.startsWith(val) && c !== val);
+        if (matches.length === 1) {
+          cmdInput.value = matches[0];
+          closeCmdResponse();
+        } else if (matches.length > 1) {
+          responseEl.innerHTML = matches.slice(0, 10).join('  ') + (matches.length > 10 ? '  <span style="opacity:0.4">...+' + (matches.length - 10) + ' more</span>' : '');
+          responseEl.classList.add('open');
+        } else {
+          responseEl.innerHTML = '<span style="color:var(--dim)">no matches for "' + escHtml(val) + '". you\'re on your own.</span>';
+          responseEl.classList.add('open');
+        }
+      }
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      const responseEl = document.getElementById('cmd-response');
+      const helpRows = responseEl.classList.contains('open') ? Array.from(responseEl.querySelectorAll('.help-row')) : [];
+      if (helpRows.length > 0) {
+        e.preventDefault();
+        helpRows.forEach(r => r.classList.remove('selected'));
+        if (e.key === 'ArrowDown') {
+          _helpSelIdx = _helpSelIdx < 0 ? 0 : (_helpSelIdx + 1) % helpRows.length;
+        } else {
+          _helpSelIdx = _helpSelIdx <= 0 ? helpRows.length - 1 : _helpSelIdx - 1;
+        }
+        helpRows[_helpSelIdx].classList.add('selected');
+        helpRows[_helpSelIdx].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'ArrowUp') {
+        if (cmdHistory.length > 0) {
+          e.preventDefault();
+          if (historyIdx < cmdHistory.length - 1) historyIdx++;
+          cmdInput.value = cmdHistory[cmdHistory.length - 1 - historyIdx];
+        }
+      } else {
+        e.preventDefault();
+        if (historyIdx > 0) {
+          historyIdx--;
+          cmdInput.value = cmdHistory[cmdHistory.length - 1 - historyIdx];
+        } else {
+          historyIdx = -1;
+          cmdInput.value = '';
+        }
+      }
+    } else if (e.key === 'Enter') {
+      const responseEl = document.getElementById('cmd-response');
+      const selected = responseEl.classList.contains('open') ? responseEl.querySelector('.help-row.selected') : null;
+      if (selected) {
+        e.preventDefault();
+        const cmd = selected.getAttribute('data-cmd');
+        closeCmdResponse();
+        cmdInput.value = '';
+        if (cmd) {
+          cmdHistory.push(cmd);
+          historyIdx = -1;
+          handleCommand(cmd);
+        }
+        return;
+      }
+      const val = cmdInput.value.trim();
+      if (val) {
+        cmdHistory.push(val);
+        historyIdx = -1;
+      }
+      handleCommand(cmdInput.value);
+      cmdInput.value = '';
+    } else if (e.key === 'Escape') {
+      closeCmdResponse();
+    }
+  });
+
+  // Global keyboard nav
+  document.addEventListener('keydown', (e) => {
+    // Close cmd response on click outside
+    if (e.key === 'Escape') {
+      closeCmdResponse();
+      return;
+    }
+
+    // Arrow key navigation (only when not focused on input)
+    if (document.activeElement !== cmdInput) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        navigateTo(Math.min(navIdx + 1, PAGES.length - 1));
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        navigateTo(Math.max(navIdx - 1, 0));
+      } else if (e.key === '/' || e.key === ':') {
+        // Focus command input
+        e.preventDefault();
+        cmdInput.focus();
+      }
+    }
+  });
+
+  // Help row click - execute command, and scramble on hover
+  const cmdResp = document.getElementById('cmd-response');
+  cmdResp.addEventListener('click', (e) => {
+    const row = e.target.closest('.help-row');
+    if (row) {
+      e.stopPropagation();
+      const cmd = row.getAttribute('data-cmd');
+      if (cmd) {
+        closeCmdResponse();
+        cmdInput.value = cmd;
+        handleCommand(cmd);
+        cmdInput.value = '';
+      }
+    }
+  });
+  cmdResp.addEventListener('mouseover', (e) => {
+    const row = e.target.closest('.help-row');
+    if (row) {
+      const cmdEl = row.querySelector('.help-cmd');
+      if (cmdEl) scrambleText(cmdEl);
+    }
+  });
+
+  // Click outside cmd-response to close
+  document.addEventListener('click', (e) => {
+    const resp = document.getElementById('cmd-response');
+    const bar = document.getElementById('cmd-bar');
+    if (!bar.contains(e.target) && resp.classList.contains('open')) {
+      closeCmdResponse();
+    }
+  });
+
+  // Start idle timer + reset on interaction
+  startIdleTimer();
+  document.addEventListener('keydown', resetIdleTimer);
+  document.addEventListener('click', resetIdleTimer);
+
+  // Tab visibility — the site notices when you leave
+  (function() {
+    const origTitle = document.title;
+    const awayTitles = ['come back...', 'hello?', 'the code misses you', 'tab abandoned', '(╯°□°)╯︵ ┻━┻'];
+    let awayIdx = 0;
+    let titleIv = null;
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        awayIdx = 0;
+        document.title = awayTitles[0];
+        titleIv = setInterval(() => {
+          awayIdx = (awayIdx + 1) % awayTitles.length;
+          document.title = awayTitles[awayIdx];
+        }, 3000);
+      } else {
+        clearInterval(titleIv);
+        document.title = origTitle;
+        const input = document.getElementById('cmd-input');
+        if (input && document.activeElement !== input) {
+          const prev = input.placeholder;
+          input.placeholder = 'welcome back.';
+          setTimeout(() => { input.placeholder = prev; }, 2500);
+        }
+      }
+    });
+  })();
+
+  // Right-click hint for devs
+  document.addEventListener('contextmenu', () => {
+    console.log('%c👀 Inspecting? Try window.__vis', 'color:#8a9490;font-family:monospace;');
+  });
+
+  // Focus input on load - only on desktop
+  if (window.innerWidth > 760) {
+    cmdInput.focus();
+  }
+
+  // Mobile keyboard handling - resize layout when keyboard opens
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      const vvh = window.visualViewport.height;
+      document.getElementById('app').style.height = vvh + 'px';
+    });
+  }
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+/* ═══════════════ DEV TOOLS EASTER EGGS ═══════════════ */
+// egg 4/7: you're reading the JavaScript. we see you.
+
+// Styled console messages for devs who open the inspector
+(function() {
+  const styles = {
+    banner: 'color:#e8854a;font-size:16px;font-weight:bold;font-family:monospace;',
+    sub: 'color:#8a9490;font-size:12px;font-family:monospace;',
+    egg: 'color:#e8c547;font-size:11px;font-family:monospace;',
+    hire: 'color:#e8854a;font-size:12px;font-family:monospace;padding:8px 0;',
+  };
+  console.log('%cVIS // SYS.TERMINAL', styles.banner);
+  console.log('%cYou opened the console. A person of culture.', styles.sub);
+  console.log('%c🥚 egg 5/7: console.log — try window.__vis.status()', styles.egg);
+  console.log('%cResearch happens at 2am. Sound familiar? → visprasadh.k@gmail.com', styles.hire);
+})();
+
+// Secret window object for devs poking around in the console
+window.__vis = {
+  status: function() {
+    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+    const hrs = Math.floor(elapsed / 3600);
+    const mins = Math.floor((elapsed % 3600) / 60);
+    console.log('%c[SYS] All systems nominal.', 'color:#e8854a;font-family:monospace;');
+    console.log('%c[SYS] Uptime: ' + hrs + 'h ' + mins + 'm', 'color:#e8854a;font-family:monospace;');
+    console.log('%c[SYS] Easter eggs: ???/7', 'color:#8a9490;font-family:monospace;');
+    return '🟢 operational';
+  },
+  hierarchyOfNeeds: function() {
+    console.log('%c\n' +
+      '          ╱╲\n' +
+      '         ╱  ╲\n' +
+      '        ╱ship╲\n' +
+      '       ╱  it  ╲\n' +
+      '      ╱────────╲\n' +
+      '     ╱code that ╲\n' +
+      '    ╱   works     ╲\n' +
+      '   ╱────────────────╲\n' +
+      '  ╱  caffeine supply  ╲\n' +
+      ' ╱────────────────────╲\n' +
+      '╱  mechanical keyboard  ╲\n' +
+      '╲━━━━━━━━━━━━━━━━━━━━━━╱', 'color:#e8c547;font-family:monospace;');
+    return 'maslow was close.';
+  },
+  interview: function() {
+    console.log('%cYou found the secret method. That counts as a cover letter.', 'color:#e8854a;font-family:monospace;font-size:14px;');
+    console.log('%cSeriously though → visprasadh.k@gmail.com', 'color:#e8c547;font-family:monospace;');
+    return { status: 'impressed', next: 'email us' };
+  },
+  ping: function() {
+    const t0 = performance.now();
+    document.body.offsetHeight;
+    const t1 = performance.now();
+    const ms = (t1 - t0).toFixed(3);
+    console.log('%c[PING] DOM reflow: ' + ms + 'ms', 'color:#e8854a;font-family:monospace;');
+    return { latency: ms + 'ms', status: 'alive', note: 'faster than your standup' };
+  },
+  source: function() {
+    const lines = document.documentElement.outerHTML.split('\n').length;
+    console.log('%c[SOURCE] This entire site is one HTML file.', 'color:#e8c547;font-family:monospace;');
+    console.log('%c[SOURCE] ~' + lines + ' lines. No build step. No dependencies.', 'color:#8a9490;font-family:monospace;');
+    return { files: 1, lines: lines, frameworks: 0, bundlers: 0, regrets: 0 };
+  },
+  manifest: {
+    name: 'visprasadh',
+    version: '4.1.26',
+    engine: 'one HTML file',
+    dependencies: {},
+    devDependencies: { caffeine: '*', stubbornness: '^99.0.0', sleep: '0.0.0' },
+    scripts: { start: 'open index.html', build: 'echo "there is no build"', test: 'echo "tests? in this economy?"' }
+  },
+  // egg 6/7: you enumerated the object properties. nice.
+  _secret: 'the cake is not a lie. but the tests might be.',
+  _lore: 'this site was built in one sitting. well, one very long sitting.',
+  toString: function() { return '[object Vis — one HTML file to rule them all]'; },
+  valueOf: function() { return 42; },
+  [Symbol.toPrimitive]: function(hint) {
+    if (hint === 'number') return 42;
+    return 'vis';
+  },
+};
+Object.defineProperty(window.__vis, 'hiring', {
+  get: function() {
+    console.log('%c👀 Say hi → visprasadh.k@gmail.com', 'color:#e8854a;font-size:14px;font-family:monospace;');
+    return true;
+  }
+});
+Object.defineProperty(window.__vis, 'help', {
+  get: function() {
+    console.log('%c\nAvailable methods:', 'color:#e8854a;font-family:monospace;font-size:12px;');
+    console.log('%c  .status()            → system check\n  .ping()              → DOM latency\n  .source()            → codebase stats\n  .interview()         → apply here\n  .hierarchyOfNeeds()  → pyramid\n  .manifest            → package.json (sort of)\n  .hiring              → are we?\n  ._secret             → 🤫\n  ._lore               → origin story', 'color:#8a9490;font-family:monospace;');
+    return undefined;
+  }
+});
+
+</script>
+
+<!-- egg 7/7: you scrolled to the very bottom of the source. respect. say hi → visprasadh.k@gmail.com -->
+
+</body>
+</html>
